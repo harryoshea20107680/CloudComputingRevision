@@ -1,0 +1,15 @@
+{
+  "name": "cloud-computing-revision",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline Cloud Computing 1 practice, mixed mock exams and study notes",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "build:content": "node scripts/build-content.js",
+    "build:offline": "node scripts/build-offline.js",
+    "build": "npm run build:content && npm run build:offline"
+  }
+}

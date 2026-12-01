@@ -1,0 +1,3589 @@
+{
+  "version": 1,
+  "title": "Cloud Computing 1",
+  "topics": [
+    {
+      "id": "foundations",
+      "title": "Cloud foundations",
+      "description": "Service models, shared responsibility and cloud characteristics.",
+      "section": 2,
+      "index": 1
+    },
+    {
+      "id": "virtualisation",
+      "title": "Virtualisation",
+      "description": "Hypervisors, CPU modes, memory translation and I/O.",
+      "section": 3,
+      "index": 2
+    },
+    {
+      "id": "availability",
+      "title": "Availability & scaling",
+      "description": "Load balancing, Auto Scaling, AZs and traffic routing.",
+      "section": 4,
+      "index": 3
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture & recovery",
+      "description": "RTO/RPO, disaster recovery, CloudFormation and the six pillars.",
+      "section": 5,
+      "index": 4
+    },
+    {
+      "id": "messaging",
+      "title": "Messaging & microservices",
+      "description": "SQS, SNS, RabbitMQ, retries and loose coupling.",
+      "section": 6,
+      "index": 5
+    },
+    {
+      "id": "storage",
+      "title": "Cloud storage",
+      "description": "S3, EBS, EFS, lifecycle rules and access patterns.",
+      "section": 7,
+      "index": 6
+    },
+    {
+      "id": "databases",
+      "title": "Cloud databases",
+      "description": "RDS, Aurora, DynamoDB, replication and scaling.",
+      "section": 8,
+      "index": 7
+    },
+    {
+      "id": "containers",
+      "title": "Containers & Kubernetes",
+      "description": "Pods, controllers, scheduling, Services and Ingress.",
+      "section": 9,
+      "index": 8
+    },
+    {
+      "id": "serverless",
+      "title": "Serverless",
+      "description": "Lambda, invocation styles, permissions and managed services.",
+      "section": 10,
+      "index": 9
+    },
+    {
+      "id": "cdn",
+      "title": "CDNs & caching",
+      "description": "CloudFront, HTTP caching, Lambda@Edge and calculations.",
+      "section": 11,
+      "index": 10
+    },
+    {
+      "id": "monitoring",
+      "title": "Monitoring",
+      "description": "Metrics, logs, traces, golden signals and telemetry tools.",
+      "section": 12,
+      "index": 11
+    },
+    {
+      "id": "devops",
+      "title": "DevOps",
+      "description": "Delivery practices, automation, feedback and shared ownership.",
+      "section": 12,
+      "index": 12
+    }
+  ],
+  "sections": [
+    {
+      "id": 1,
+      "title": "Worked sample answers",
+      "markdown": "# Cloud Computing 1\n## Exam-focused study notes\nPrepared from the 15 PDFs in your GitHub lecture archive, the O'Reilly DevOps article and all four linked IBM video transcripts. Repeated slides are consolidated. Page references below refer to PDF pages, not slide labels.\n\n**Assessment:** worth 40% of the module. The sample specifies **16 MCQs x 4 marks = 64%**, plus **short questions = 36%**. Practise explaining a mechanism and its benefit, as well as recognising service names.\n\n### 1. Start here: worked sample answers\n**What is an SQS dead-letter queue?** A DLQ holds messages that repeatedly fail processing after the configured receive-attempt threshold. It isolates problematic messages so other work can continue, and lets developers inspect, fix and later redrive failed messages. It does not repair messages automatically.\n\n**What does Lambda@Edge do, and why use it?** It runs Lambda functions at AWS locations close to CloudFront viewers to modify requests or responses. Benefits include lower latency, less processing at the origin, automatic scaling and no server management. Uses include redirects, authentication checks, personalised content and header changes.\n\n**Why use CloudFormation in the diagram?** The diagram shows one template creating development and production infrastructure containing load balancers and Auto Scaling groups. CloudFormation provisions this infrastructure repeatedly and consistently, handles dependencies and reduces manual errors. Templates can be version-controlled and parameterised for different environments; related resources are managed as a stack. Recreating the infrastructure also helps testing and disaster recovery.\n\n| Sample MCQ | Best answer and reason |\n| --- | --- |\n| ELB successfully routes requests to EC2 instances: what must be in place? | **c. The instances' security group accepts traffic from the ELB's security group.** Backend instances can be in private subnets without public IP addresses. |\n| Web application needs large-scale storage capacity and performance | **a. Amazon S3.** It provides scalable object storage for web assets. EBS would fit a requirement for an attached block device; Glacier fits archives; instance store fits temporary local data. |\n\n**Short-answer pattern:** define the service or concept; explain how it works; give two benefits; connect them to the scenario. For a comparison, use the same criteria on both sides.\n\n**Suggested revision order:** sample answers; SQS/SNS; HA and DR; storage/databases; Kubernetes; virtualisation; serverless/CDN; monitoring/DevOps; cloud foundations. This is a revision priority, not a prediction of the paper.\n\nSource: Sample Questions, p.1; Module Outline, p.2. The sample contains no official answer key; answers above are reasoned from the course material."
+    },
+    {
+      "id": 2,
+      "title": "2. Cloud foundations and responsibilities",
+      "markdown": "## 2. Cloud foundations and responsibilities\n**Cloud computing:** on-demand network access to a shared pool of configurable resources that can be rapidly provisioned and released with little management effort. The three basic resources are **compute, storage and networking**.\n\n| Five essential characteristics | Meaning |\n| --- | --- |\n| On-demand self-service | Users provision resources without waiting for provider staff. |\n| Broad network access | Services are reachable over networks from different client devices. |\n| Resource pooling | Provider resources serve multiple tenants, with logical isolation. |\n| Rapid elasticity | Capacity expands and contracts with demand. |\n| Measured service | Usage is monitored and metered, supporting pay-per-use billing. |\n\n| Service model | Customer manages | Provider manages | Example |\n| --- | --- | --- | --- |\n| IaaS | Guest OS, middleware, applications, data and configuration | Physical infrastructure and virtualisation | EC2 |\n| PaaS | Applications, data and application settings | Infrastructure, OS and platform/runtime | App Engine, Heroku |\n| SaaS | User access, data use and permitted settings | The application and underlying stack | Gmail, Salesforce |\n\n**Shared responsibility:** increasing managed-service use reduces infrastructure work; customers still control their data, permissions and application configuration. Cloud use alone does not make an application secure or highly available.\n\n**Deployment models:** public = services offered to many customers; private = dedicated to one organisation, on-site or externally hosted; hybrid = connected private/public environments; community = shared by organisations with common requirements. A private cloud need not be physically on your premises.\n\n**Related foundations:** grid computing combines distributed machines for a task; utility computing meters computing like a utility; virtualisation abstracts/pools hardware; SOA exposes reusable functions through service interfaces. Virtualisation alone lacks the self-service, automation and metering needed for a cloud.\n\n**NaaS/SDN:** networking functions can be offered as services, e.g. NAT, firewall, VPN, load balancing and virtual networks. Software-defined networking separates control decisions from packet forwarding and enables programmable network configuration. Virtual switches connect VMs.\n\n**Economics:** replace large upfront capital purchases with usage-based operating costs; gain faster provisioning, elasticity and global reach. Watch idle resources, overprovisioning, storage and data-transfer charges. Cloud is not automatically cheaper for every workload. Consumer challenges include latency, compatibility, security, regulation and vendor lock-in; providers must handle unpredictable capacity, SLAs and cost.\n\n**Geography:** a Region is a geographic area containing multiple isolated AZs. An AZ comprises one or more data centres. Multi-AZ deployments reduce exposure to an AZ failure. Edge locations support low-latency content delivery; Local Zones extend selected regional services closer to users. Neither is simply another name for an AZ.\n\nSource: Cloud Computing Concepts, pp.3-6, 12-55. Focus on the concepts rather than dated region counts or service lists."
+    },
+    {
+      "id": 3,
+      "title": "3. Virtualisation: explain the mechanism",
+      "markdown": "## 3. Virtualisation: explain the mechanism\n**Hypervisor / VMM:** abstracts CPU, memory and I/O so multiple guest operating systems share a physical host. The lecture separates the hypervisor's kernel/resource-management functions from the VMM that presents virtual hardware and controls guest execution.\n\n| Hypervisor | Where it runs | Typical use/examples |\n| --- | --- | --- |\n| Type 1 / bare-metal | Directly controls hardware | Server virtualisation; ESXi, Hyper-V |\n| Type 2 / hosted | On a host operating system | Desktop/testing; VirtualBox, VMware Workstation |\n\n**Benefits:** server consolidation; better utilisation; lower hardware/power/space costs; guest isolation; encapsulation into portable VM files; hardware abstraction. Isolation does not protect VMs from a common host failure.\n\n**Why x86 was difficult:** an OS expects privileged hardware access. Traditionally the OS runs in ring 0 and applications in ring 3. Some sensitive x86 instructions did not trap when the guest was deprivileged, so simple trap-and-emulate was insufficient.\n\n**Popek-Goldberg goals:** equivalence = guest behaves as on real hardware; resource control = VMM retains control; efficiency = most instructions execute directly.\n\n| Technique | How it works | Guest changes / trade-off |\n| --- | --- | --- |\n| Full virtualisation using binary translation | Rewrites problematic guest-kernel instructions; safe instructions execute directly; translated blocks are cached | Unmodified guest; software translation overhead |\n| Paravirtualisation | Guest cooperates using hypercalls instead of problematic operations | Modified/aware guest; reduced emulation overhead |\n| Hardware-assisted virtualisation | Intel VT-x / AMD-V provide guest execution modes and controlled VM exits | Unmodified guest; hardware supports isolation and interception |\n\n**Hardware flow:** guest runs; a configured intercepted operation causes a **VM exit**; the hypervisor handles it; **VM entry** resumes the guest. VMCS (Intel) and VMCB (AMD) hold execution state/control information. A guest can run at ring 0 in non-root/guest mode while the hypervisor remains in control. \"Ring -1\" is informal shorthand, not an extra numbered x86 privilege ring.\n\n**Memory:** guest virtual address maps to guest physical address, then host/machine physical address. Shadow page tables let the hypervisor maintain a combined mapping in software. Intel **EPT** / AMD **NPT or RVI** support nested translation in hardware, reducing shadow-table maintenance. The TLB caches address translations.\n\n**I/O:** an IOMMU maps device/DMA addresses and isolates device memory access, enabling device passthrough. Intel **VT-d** / AMD **AMD-Vi** concern I/O; VT-x / AMD-V concern CPU virtualisation. **SR-IOV** exposes multiple virtual functions of one physical device, such as a NIC.\n\n**Accuracy trap:** modern systems mix techniques. KVM uses hardware-assisted virtualisation and can use paravirtualised virtio drivers; it is not simply a modified-guest-only hypervisor. Avoid memorising fixed overhead percentages as universal facts.\n\nSources: Virtualisation, pp.1-31; Virtualisation Summary, pp.1-3."
+    },
+    {
+      "id": 4,
+      "title": "4. Availability, scaling and traffic routing",
+      "markdown": "## 4. Availability, scaling and traffic routing\n**HA:** minimise downtime, usually through redundancy and automated recovery. **Fault tolerance:** keep functioning despite component failures. **Disaster recovery:** restore service and data after a major disruption. **Durability:** retain data without loss; this differs from being accessible right now.\n\n**Availability (%) = uptime / total time x 100.** Annual permitted downtime = (1 - availability fraction) x 365 days. 99.9% allows about **8.76 hours/year**; 99.99% about **52.6 minutes**; 99.999% about **5.26 minutes**.\n\n**Four design steps:** design for failure; use multiple AZs; build for scale; decouple components. Eliminate single points of failure in the database, networking and load-balancing layers, not only the web servers. Multi-Region adds regional resilience but also cost and complexity.\n\n| Concept/service | What it does |\n| --- | --- |\n| Scalability | Ability to handle increased workload by adding capacity. |\n| Elasticity | Adjust capacity up AND down as demand changes. |\n| Vertical scaling | Increase/decrease one machine's CPU/RAM; scale up/down. |\n| Horizontal scaling | Add/remove instances or replicas; scale out/in. |\n| ELB | Distributes traffic across healthy targets; does not itself launch EC2 instances. |\n| Auto Scaling group | Maintains desired instance capacity and replaces unhealthy instances; scaling policies adjust capacity within min/max settings. |\n| CloudWatch | Supplies metrics/alarms that can trigger scaling or notifications. |\n\n**Typical HA web app:** internet-facing ALB across public subnets; stateless application instances across private subnets in multiple AZs; RDS primary and standby in separate AZs; S3 for static assets; shared state in a database/cache. If private instances require internet egress, the lecture architecture uses a NAT gateway in each AZ with appropriate routing.\n\n| Load balancer | Recognise it by |\n| --- | --- |\n| ALB | Layer 7; HTTP/HTTPS; host/path-based routing; web apps and microservices. |\n| NLB | Layer 4; connection-level traffic; high throughput, low latency, static IPs. |\n| Classic | Legacy product spanning request/connection-level features. |\n\n**ELB features:** health checks identify unhealthy targets; cross-zone balancing distributes requests across zones; sticky sessions bind a client to a target; connection draining/deregistration delay lets in-flight work finish during removal. Proxy Protocol conveys original connection details for supported setups. Feature defaults depend on load-balancer type.\n\n**Security rule to remember:** backend security groups allow the application/health-check ports from the ALB's security group. An internet-facing ALB does not require public IPs on its targets.\n\n**Route 53:** DNS and health-based routing. Simple = basic record routing; weighted = allocate traffic shares; latency = lowest-latency region; geolocation = user location; geoproximity = resource geography with bias; failover = primary/secondary; multivalue = several healthy answers. **Elastic IP:** a static address that can be reassociated with replacement resources; this alone is not automated failover.\n\nSources: AWS HA Fault Tolerance, pp.2-26, 40-63; companion SNS/SQS Notes, pp.2-21."
+    },
+    {
+      "id": 5,
+      "title": "5. Disaster recovery, architecture and automation",
+      "markdown": "## 5. Disaster recovery, architecture and automation\n**RTO = target maximum recovery time. RPO = target maximum data-loss window, measured in time.** If the latest recoverable backup is 30 minutes old, up to 30 minutes of changes may be lost. RPO is not the time taken to restore that backup.\n\n| DR strategy | What is already running? | Recovery work / relative cost |\n| --- | --- | --- |\n| Backup and restore | Backups; little/no live recovery infrastructure | Provision and restore; lowest ongoing cost, usually longest recovery. |\n| Pilot light | Essential core, typically replicated data/database | Start other tiers and scale; lower cost than a fully running standby. |\n| Warm standby | Complete working application at reduced capacity | Redirect and scale; faster recovery, higher ongoing cost. |\n| Multi-site active-active | Multiple sites actively serve traffic | Surviving sites absorb traffic; fastest recovery potential, highest complexity/cost. |\n\nMoving down the table generally reduces recovery time while increasing cost. **RPO depends on backup frequency and replication behaviour**, not merely the strategy's name. Replication can copy corruption/deletions: it does not replace independent backups. Test recovery procedures.\n\n| Six Well-Architected pillars | Exam explanation / example |\n| --- | --- |\n| Operational excellence | Run, monitor and improve systems; automate changes and learn from incidents. |\n| Security | Protect data and systems: least privilege, MFA, encryption, traceability, defence in depth. |\n| Reliability | Recover from failures and meet demand: redundancy, backups, scaling, recovery testing. |\n| Performance efficiency | Select suitable compute/storage/database/network resources; measure and adapt. |\n| Cost optimisation | Remove waste, right-size, scale to demand, choose appropriate pricing and storage. |\n| Sustainability | Reduce resource and energy use while meeting workload needs. |\n\nThe framework provides questions and principles for architectural review. **Lenses** add domain-specific guidance; the **Well-Architected Tool** helps review workloads. It is not a single prescribed architecture.\n\n**CloudFormation / infrastructure as code:** a declarative YAML/JSON **template** describes resources; a **stack** is a deployed collection of them. Reuse templates with parameters for development, test and production. Benefits: consistent environments, automated dependency handling, repeatability, reviewable/versioned changes and faster rebuilding. It provisions the design; it does not make a poorly designed application fault tolerant.\n\n**Service distinctions:** CloudWatch monitors metrics/logs/alarms; CloudTrail records account/API activity for audit; AWS Config records/evaluates resource configurations; CloudFormation provisions infrastructure; Trusted Advisor provides recommendations.\n\n**Ten recurring design principles:** scale; automate; treat resources as replaceable; loosely couple; choose managed services where appropriate; match database to workload; avoid single points of failure; optimise cost; cache; secure every layer.\n\nSources: AWS Well-Architected Framework, pp.2-38; Serverless Computing, pp.46-59; CloudFormation sample diagram. Definition of RTO/RPO is stated as an objective rather than a measured outcome."
+    },
+    {
+      "id": 6,
+      "title": "6. Messaging, loose coupling and microservices",
+      "markdown": "## 6. Messaging, loose coupling and microservices\n**Loose coupling:** components depend on stable interfaces/intermediaries rather than specific server identities. They can change, fail or scale independently. A load balancer decouples endpoint selection; a queue also decouples when producer and consumer run.\n\n**SOA:** self-contained services communicate through interfaces that hide implementation details. **Microservices:** small, independently deployable services organised around focused business capabilities/bounded contexts. Benefits: independent scaling, smaller changes and technology choice. Costs: network latency, distributed failure handling, consistency and monitoring complexity. SOA is not inherently monolithic.\n\n**Stateless servers:** keep durable/session state outside replaceable instances, e.g. in a database or cache. This simplifies load balancing, failover and Auto Scaling. Stateless does not mean the whole application has no stored data.\n\n| Feature | SQS | SNS |\n| --- | --- | --- |\n| Model | Durable work queue; send/receive | Publish/subscribe through a topic |\n| Delivery | Consumers poll/pull | Push to subscriptions |\n| Typical purpose | Buffer work for independent processing | Distribute an event to multiple subscribers |\n| Multiple workers | Compete for messages from the same queue | Each matching subscription receives a copy |\n| Examples | Background processing, burst buffering | Notifications; fan-out to SQS, Lambda, HTTP, email, SMS |\n\n**SQS lifecycle:** producer sends; consumer receives; message becomes temporarily invisible; consumer processes and deletes it. If processing fails or deletion does not happen, visibility timeout expires and the message can be retried. Receiving is not deleting. Set/extend visibility timeout to cover processing; too short risks concurrent reprocessing, too long delays recovery.\n\n**Standard queues:** at-least-once delivery, best-effort ordering, possible duplicates. **FIFO:** ordered within each message group, with deduplication; the slides call this \"exactly-once processing\". A failed consumer can still retry a business operation, so use **idempotency**: repeated processing has the same business effect as one successful attempt, e.g. deduplicate by order ID.\n\n**DLQ:** configure a redrive policy and maxReceiveCount to isolate repeatedly unsuccessful messages. Investigate and redrive after fixing the cause. Moving a failed FIFO message aside can disrupt strict end-to-end ordering. **Short polling** samples servers and returns promptly; **long polling** waits for messages, reducing empty responses and request cost.\n\n**Fan-out:** S3 upload event -> SNS topic -> separate SQS queues for thumbnail, mobile image and web image workers. Each consumer group gets its own copy and backlog. Several workers on ONE queue do not broadcast every message to every worker. SNS should not be treated as a durable work queue.\n\n**RabbitMQ:** producer -> exchange -> bound queue -> consumer; AMQP commonly uses TCP 5672. **Direct** exchange matches routing key exactly; **fanout** sends to all bound queues; **topic** matches routing-key patterns; **headers** matches header attributes. Bindings define routing. RabbitMQ supports decoupling in OpenStack; CloudAMQP offers managed RabbitMQ. Amazon MQ provides managed brokers for existing broker/protocol-based applications; SQS/SNS use AWS messaging APIs.\n\nSources: AWS HA Fault Tolerance, pp.60-105; companion SNS/SQS Notes, pp.43-82; Serverless Computing, pp.60-63. The queue guarantees above include current AWS clarifications."
+    },
+    {
+      "id": 7,
+      "title": "7. Storage: choose by access pattern",
+      "markdown": "## 7. Storage: choose by access pattern\n| Service | Storage/access model | Choose it for / key trap |\n| --- | --- | --- |\n| S3 | Objects in buckets, accessed through APIs | Web assets, media, backups, data lakes; not an EC2 boot disk. |\n| EBS | Persistent block volumes attached to EC2 | OS disks, filesystems, database disks; volume is AZ-scoped. |\n| EFS | Shared elastic network filesystem, NFS | Linux instances needing concurrent access to shared files. |\n| S3 Glacier classes | Object archive tiers | Infrequently accessed long-term data; retrieval speed varies by class. |\n| EC2 instance store | Temporary local block storage | Scratch/cache data; lost on stop/termination or underlying failure. |\n\n**Block versus object:** a block device permits changing blocks within a file; typical object storage replaces the object when its content changes. **IOPS** measures operations per second; **throughput** measures bytes per second; **latency** is delay per operation.\n\n**EBS:** replicated within one AZ, not automatically across AZs. Snapshots provide point-in-time backups and can create new volumes. Volumes can outlive an instance, but termination behaviour depends on DeleteOnTermination. General-purpose SSD suits most workloads/boot disks; provisioned-IOPS SSD suits demanding databases; throughput HDD suits large sequential workloads; cold HDD suits infrequently accessed bulk data. HDD types are not boot volumes.\n\n**EFS:** multiple clients mount one filesystem via mount targets. Regional EFS can support access across AZs; distinguish it from a single-instance block disk. **Durability is not availability:** retained data can temporarily be inaccessible.\n\n| S3 class | Main trade-off |\n| --- | --- |\n| Standard | Frequent access, low latency. |\n| Intelligent-Tiering | Automatically moves data between access tiers as usage changes. |\n| Standard-IA | Infrequent access, rapid retrieval; lower storage cost plus retrieval charges. |\n| One Zone-IA | One AZ; suitable for recreatable data rather than the only irreplaceable copy. |\n| Glacier Instant Retrieval | Archived data with millisecond access. |\n| Glacier Flexible Retrieval | Restore-based archive; minutes to hours depending on retrieval option. |\n| Glacier Deep Archive | Lowest-cost long-term tier; hours to restore. |\n\n**S3 features:** strong consistency for object writes/reads/listing; versioning preserves earlier versions and uses delete markers; lifecycle rules transition or expire objects; multipart upload improves parallel transfer and retries only failed parts; Transfer Acceleration uses edge infrastructure for transfers to S3. CloudFront instead serves content to viewers from caches.\n\n**Access:** buckets are private by default; use IAM/bucket policies and least privilege. Presigned URLs grant time-limited access for a specific operation/object. CORS controls browser cross-origin access; it does not grant S3 permissions. New uploads have server-side encryption by default. Storage, requests, retrieval and outbound transfer can all affect costs.\n\n**Deduplication:** store repeated content once and share references. **Copy-on-write:** share unchanged data until a write requires a separate version/block; useful for VM disks and snapshots. A snapshot dependent on the original storage is not a substitute for an independent backup.\n\nSources: AWS Storage, pp.1-52; Storage, pp.1-3. Historical Snowball/Snowmobile slides illustrate physically transporting bulk data; migration alternatives named in the deck include DataSync and Data Transfer Terminal."
+    },
+    {
+      "id": 8,
+      "title": "8. Databases and database scaling",
+      "markdown": "## 8. Databases and database scaling\n**Managed database:** AWS handles much of provisioning, patching and backup infrastructure; you still choose settings, secure access and design efficient schemas/queries. Running a DB on EC2 gives more OS/database control and more administration.\n\n| Service | Best match |\n| --- | --- |\n| RDS | Managed relational engines; SQL, joins, transactions and structured data. |\n| Aurora | AWS relational database compatible with MySQL/PostgreSQL; resilient distributed storage. |\n| DynamoDB | Managed key-value/document NoSQL; predictable key-based access at scale. |\n| Redshift | Data warehouse; analytical SQL and parallel processing over large datasets. |\n| ElastiCache | In-memory cache to reduce database load and latency. |\n| DocumentDB | MongoDB-compatible document workloads. |\n| Neptune | Graph relationships, recommendations, fraud detection. |\n| Keyspaces | Cassandra-compatible wide-column workloads. |\n| Timestream | Time-series data, e.g. IoT measurements and trends. |\n| MemoryDB | Durable in-memory database; fast access with a durable transaction log. |\n\n| RDS feature | Replication / purpose | Key distinction |\n| --- | --- | --- |\n| Multi-AZ DB instance with one standby | Synchronous replica in another AZ; automatic failover | Availability; standby does not serve reads. |\n| Read replica | Asynchronous replication; offloads read traffic | Read scaling; may lag; can be promoted where supported. |\n| RDS Proxy | Pools/reuses connections and helps handle failover/authentication | Protects DB from excessive connections; not a read replica. |\n\nThe standby rule above refers to the **single-standby deployment shown in the slides**. Other Multi-AZ cluster designs can have readable instances.\n\n**Backups:** automated backups plus transaction logs enable point-in-time recovery within the retention window. Manual snapshots capture a chosen state and remain until deleted. HA replication, read replicas and backups solve different problems.\n\n**Scaling:** vertical = larger DB instance; read replicas = distribute reads; sharding = partition data across databases to spread storage/write load. Aurora separates compute from a shared cluster volume, stores six copies across three AZs in the lecture design, and supports reader replicas. Aurora Serverless adjusts capacity for variable workloads.\n\n**DynamoDB vocabulary:** table -> items -> attributes. A simple primary key is the partition key; a composite key adds a sort key, allowing several items with one partition-key value but different sort-key values. **Query** uses a partition-key value and optional sort-key condition; **Scan** examines all items in a table/index and can be costly.\n\n**Partition design:** high-cardinality, evenly used keys distribute load. A few status values or one extremely popular key can create hot partitions. On-demand capacity charges per request and handles unpredictable traffic; provisioned capacity can use auto scaling. Adaptive capacity helps uneven partitions within limits; it does not make a poor key design unlimited.\n\n**AWS DMS:** migrates/replicates database data. Homogeneous migration uses the same engine on both sides; a different engine can require schema conversion. Relational-versus-NoSQL scaling differences in the slides are tendencies, not absolute rules.\n\nSources: AWS Databses, pp.1-43; AWS HA Fault Tolerance, pp.27-39."
+    },
+    {
+      "id": 9,
+      "title": "9. Containers and Kubernetes",
+      "markdown": "## 9. Containers and Kubernetes\n**VMs** virtualise hardware and include separate guest kernels. **Containers** isolate application processes while sharing the host kernel: usually lighter and quicker to start. They package code, runtime/user-space dependencies and configuration; they do not each boot a full guest OS. Portability still depends on compatible OS/CPU architecture.\n\n**Docker:** client talks to daemon through an API. A Dockerfile describes how to build an **image**; a **container** is an instance of an image; a registry stores images. Image consistency helps development, testing and production match. A Kubernetes manifest describes deployment/runtime desired state; a Dockerfile is not the Kubernetes scheduling specification.\n\n**Orchestration:** schedules workloads, maintains replicas, handles discovery/networking, scaling, health checks, rolling updates and storage/configuration across a cluster. Examples: Kubernetes, ECS, Swarm. Managed Kubernetes examples: EKS, GKE, AKS, OpenShift/ROSA. Management of the control plane does not remove all customer responsibility.\n\n| Kubernetes component | Role |\n| --- | --- |\n| API server | Authenticates/authorises/validates requests; interface to cluster state. |\n| etcd | Distributed key-value store holding cluster configuration/state. |\n| Scheduler | Chooses a suitable node for an unscheduled Pod, considering resources and constraints. |\n| Controller manager | Runs reconciliation loops to bring actual state towards desired state. |\n| Kubelet | Node agent; ensures assigned Pods' containers run and reports status. |\n| Container runtime | Pulls images and runs containers, e.g. containerd. |\n| kube-proxy | Common implementation of Service networking rules on nodes. |\n\n**Pod creation sequence:** submit YAML via kubectl; API server validates and records the Pod in etcd; scheduler selects/binds a node through the API; kubelet observes the assignment and asks the runtime to start containers; status is reported back. An API response saying \"created\" does not mean the container is already ready.\n\n**Pod:** smallest schedulable unit; one or more colocated containers sharing a network identity and potentially volumes. **ReplicaSet:** maintains the desired count of matching Pods. **Deployment:** manages ReplicaSets, updates and rollback. Replicas are copies of Pods, not a number of containers inside one Pod. **HPA:** adjusts desired replica count from metrics; a ReplicaSet alone maintains a fixed desired count.\n\n**Service:** stable DNS/IP access to matching Pods using labels/selectors, even as Pod IPs change. **ClusterIP** = internal access; **NodePort** = a port on reachable node addresses; **LoadBalancer** = integrates with an external load balancer. **Ingress** is a separate HTTP/HTTPS routing resource, not a Service type; an Ingress controller implements host/path routing and possibly TLS termination across services.\n\n**Other controllers:** StatefulSet = stable identities/storage for stateful workloads; Job = run to completion; CronJob = scheduled Jobs. **Readiness** controls eligibility for service traffic; **liveness** can restart an unhealthy container. RestartPolicy affects containers inside a Pod; a controller such as a Deployment replaces lost Pods after node failure. A bare Pod is not automatically made resilient merely by setting restartPolicy: Always.\n\nSources: Introduction to Docker Kubernetes, pp.1-28; all four IBM videos. Official Kubernetes documentation clarifies the scheduler, Service, Ingress and restart distinctions."
+    },
+    {
+      "id": 10,
+      "title": "10. Serverless applications and permissions",
+      "markdown": "## 10. Serverless applications and permissions\n**Serverless:** the provider manages server provisioning and capacity. Servers still exist. You manage code, data, access, configuration, integration and monitoring. Typical benefits: less administration, automatic scaling and usage-based charging; trade-offs include cold starts, execution limits, distributed debugging and provider-specific integrations.\n\n**Lambda:** function code runs in response to an event. Supply code/dependencies, handler, memory/timeout configuration and an execution role. Requests and execution duration/memory affect charges; other configured services can also cost money. A **handler** is the entry function; **event** holds input data; **context** provides runtime/request information.\n\n| Invocation style | Behaviour | Example |\n| --- | --- | --- |\n| Synchronous | Caller waits for the result | API Gateway or a function URL invokes Lambda. |\n| Asynchronous | Event is accepted for later execution | S3 event or SNS notification. |\n| Event source mapping | Lambda polls a queue/stream and invokes code with records | SQS, DynamoDB Streams, Kinesis. |\n\nFailures/retries vary by invocation type. Design idempotent handlers and configure failure handling; avoid assuming every event runs exactly once. Store durable state externally rather than relying on one execution environment.\n\n**Two permissions questions:**\n- **Who can invoke Lambda?** Invocation permissions, including a function resource policy for supported service triggers.\n- **What can Lambda do?** Its IAM execution role grants access to resources, such as reading S3, writing DynamoDB or emitting CloudWatch Logs. The role trust policy allows Lambda to assume it. Poll-based sources also require suitable read permissions.\n\n| Related service | Purpose |\n| --- | --- |\n| API Gateway | Managed API front door; routing, access controls, throttling and monitoring. |\n| Cognito | Application user authentication/identity. |\n| EventBridge | Event routing and scheduled-event integrations. |\n| Step Functions | Coordinates multi-step workflows and state transitions. |\n| Fargate | Runs containers without managing the underlying EC2 hosts. |\n| AWS SAM | CloudFormation extension with concise serverless resource definitions; CLI builds, tests and deploys. |\n\n**API concepts:** REST-style request/response uses HTTP methods such as GET, POST, PUT, DELETE. WebSockets provide persistent bidirectional communication. API Gateway **HTTP APIs** offer a simpler lower-cost feature set; **REST APIs** offer additional controls such as usage plans/API keys and request validation. API keys alone are not user authentication.\n\n**Three-tier serverless example:** CloudFront + S3 serve the frontend; API Gateway invokes Lambda for business logic; DynamoDB stores data; Cognito handles users. An upload can trigger Lambda to process data, with SNS notifications and SQS queues for downstream work.\n\n**Lab connection:** ECS orchestrates container tasks. With self-managed EC2 capacity you manage the hosts; Fargate handles host provisioning. Container/task scaling and scaling the host capacity are separate concerns when using EC2.\n\nSources: Serverless Computing, pp.2-45. The ECS comparison connects the concepts to your container lab."
+    },
+    {
+      "id": 11,
+      "title": "11. CDNs, HTTP caching and Lambda@Edge",
+      "markdown": "## 11. CDNs, HTTP caching and Lambda@Edge\n**CDN:** distributed servers deliver content closer to users. This reduces latency, origin load and repeated long-distance transfers, and can improve availability. Replica selection may consider latency, load, geography and health. Direction mechanisms include DNS, HTTP redirects and anycast.\n\n**Forward proxy:** represents clients accessing origin servers. **Reverse proxy:** represents servers to clients; can load-balance, cache, compress and terminate TLS. **Anycast:** the same IP is advertised from multiple locations; routing delivers traffic to a selected network-nearest location, not necessarily the geographically closest one.\n\n**CloudFront flow:** configure an origin (e.g. S3 or HTTP server) and a distribution; clients use the distribution's domain. A viewer reaches a suitable edge location. On a cache hit, CloudFront serves the cached object. On a miss, it fetches from the origin, returns the response and caches it if eligible. Creating the distribution distributes configuration; it does not preload every object into every cache.\n\n| HTTP item | Meaning |\n| --- | --- |\n| Cache-Control: max-age=N | Freshness lifetime in seconds. |\n| private | A private/browser cache may store it; shared caches must not. |\n| no-cache | Storage is allowed, but revalidate before reuse. |\n| no-store | Do not store the response. |\n| ETag + If-None-Match | Validate whether the cached version still matches. |\n| Last-Modified + If-Modified-Since | Validate based on modification time. |\n| 304 Not Modified | Cached copy can be reused; no replacement response body. |\n| 200 OK | Normal response, typically including the representation. |\n\n**TTL trade-off:** longer caching reduces origin work but risks stale data; short TTLs/validation improve freshness with more origin requests. Personalised responses need appropriate cache keys and cache controls. HTTPS is compatible with browser/CDN caching when the cache endpoint terminates TLS; an ordinary intermediary cannot inspect an opaque encrypted connection.\n\n**Lambda@Edge event points:** viewer request; origin request; origin response; viewer response. Viewer events are near the viewer-facing boundary; origin events occur when contacting the origin. Functions can rewrite URLs, adjust headers, select content or implement redirects/checks close to users. Remember: **CloudFront caches/delivers; Lambda@Edge executes code to customise that delivery**.\n\n**Calculation:** average delay = hit rate x hit delay + miss rate x miss delay. For 60% hits at 10 ms and 40% misses at 2 s: **0.6 x 0.010 + 0.4 x 2 = 0.806 s**. The CDN slide reverses these weights. Origin request rate becomes 20 x 0.4 = 8 requests/s. At 100 kbit/object over a 1.5 Mbit/s link, post-cache utilisation is 0.8/1.5 = **53.3%**; without caching demand is 2/1.5 = **133%**, so the link is overloaded.\n\nSources: CDN, pp.2-28; AWS Storage, pp.36-52. HTTP directive meanings checked against MDN; Lambda@Edge checked against AWS documentation."
+    },
+    {
+      "id": 12,
+      "title": "12. Monitoring, observability and DevOps",
+      "markdown": "## 12. Monitoring, observability and DevOps\n**Metrics:** numerical measurements over time. **Monitoring:** collect/aggregate/analyse signals to detect conditions. **Alerting:** notify or act when conditions warrant attention. **Observability:** infer internal system behaviour from its outputs and investigate why it behaves that way.\n\n| Signal | What it tells you | Example |\n| --- | --- | --- |\n| Metrics | Trends, rates, thresholds | CPU usage, requests/s, latency percentiles. |\n| Logs | Timestamped events and detail | An exception or failed authentication. |\n| Traces | One request's path through services | Spans showing API, service and DB time. |\n\n**Four golden signals:** **latency** (how long requests take); **traffic** (demand/request rate); **errors** (failed or incorrect requests); **saturation** (how full constrained resources are). Collect host CPU/memory/disk, application success/error rates, and network loss/latency/bandwidth. A healthy VM does not prove a healthy application.\n\n**Distributed monitoring challenges:** ephemeral containers and changing locations; multiple services/languages; network calls replacing local calls; serialization overhead; hidden virtual-to-physical relationships; identifying infrastructure versus application failures. Correlate requests across services and discover changing containers automatically. Very chatty services may need redesigned boundaries, caching or colocation.\n\n| Tool/framework | Role |\n| --- | --- |\n| CloudWatch | AWS metrics, logs, alarms and dashboards. |\n| Prometheus | Scrapes and stores time-series metrics; evaluates queries/rules and alerts. |\n| Grafana | Dashboards and visualisation from data sources such as Prometheus. |\n| OpenTelemetry | Vendor-neutral instrumentation, collection and export of metrics/logs/traces. |\n| OTel Collector/exporters | Receive/process telemetry and send it to backends. |\n| ELK | Elasticsearch searches/indexes; Logstash collects/transforms; Kibana visualises. |\n\n**DevOps:** development and operations share responsibility, communicate and automate delivery. The O'Reilly article links its emergence to large distributed services, frequent changes and cloud infrastructure. Culture and tooling both matter: collaboration without automation is insufficient, and buying tools alone does not create collaboration.\n\n**CI:** integrate changes frequently with automated build/tests. **Continuous delivery:** changes remain deployable, with a possible release approval. **Continuous deployment:** passing changes automatically reach production. Small releases make changes easier to understand, diagnose and roll back. Version control, infrastructure as code, automated tests and monitoring support this.\n\n**Blameless postmortems** examine contributing conditions and improve systems. **Chaos engineering** tests resilience through controlled failures. **DevSecOps** incorporates security into development/operations. **SRE** applies engineering to reliability. **NoOps/serverless does not eliminate operations:** security, incidents, cost and overall service behaviour still need ownership.\n\nSources: Monitoring, pp.2-24; O'Reilly, The evolution of DevOps; IBM orchestration video. The DevOps article is synthesised here rather than reproduced."
+    },
+    {
+      "id": 13,
+      "title": "13. Last-minute recall and common traps",
+      "markdown": "## 13. Last-minute recall and common traps\nTry covering the right column and answering aloud.\n\n| Prompt | Answer to recall |\n| --- | --- |\n| Five cloud characteristics? | Self-service; broad network access; pooling; elasticity; measured service. |\n| Type 1 versus Type 2? | Hardware-level hypervisor versus hypervisor on a host OS. |\n| BT versus PV versus hardware assist? | Rewrite instructions; guest hypercalls; CPU guest-mode/exit support. |\n| VT-x versus EPT versus VT-d? | CPU; memory translation; device/I/O isolation. |\n| Scale out versus scale up? | More instances versus a larger instance. |\n| RTO versus RPO? | Recovery-time target versus data-loss window target. |\n| ELB versus Auto Scaling? | Distribute requests versus change/maintain instance capacity. |\n| Multi-AZ standby versus read replica? | Synchronous HA/failover versus asynchronous read scaling. |\n| SQS receive versus delete? | Temporarily hide for processing versus remove after success. |\n| Visibility timeout versus DLQ? | Retry after invisibility expires versus isolate repeated failures. |\n| SNS fan-out with durable backlogs? | One SNS topic with a separate SQS queue per consumer group. |\n| S3 versus EBS versus EFS? | Objects versus attached blocks versus shared files. |\n| Pod versus Deployment versus Service? | Execution unit versus managed replicas/updates versus stable access. |\n| Scheduler versus kubelet? | Choose a node versus run assigned workloads on that node. |\n| Ingress versus Service? | HTTP routing rules/controller versus network access to selected Pods. |\n| Lambda invocation versus execution permission? | Who may call it versus what it may access. |\n| CloudFormation versus SAM? | General infrastructure templates versus serverless-focused extension/tooling. |\n| CloudFront versus Lambda@Edge? | Cache/deliver content versus customise requests/responses with code. |\n| Monitoring golden signals? | Latency, traffic, errors, saturation. |\n| Metrics versus logs versus traces? | Measurements; events; request journeys. |\n\n**Avoid these claims:** cloud always costs less; containers have independent kernels; an ALB creates EC2 instances; every replica is a backup; a DLQ repairs errors; CORS grants authorisation; receiving an SQS message deletes it; every Pod loss is fixed by restartPolicy; no-cache means no storage; every Glacier class has hours-long retrieval.\n\n**Slide caveats:** older slides contain service quotas, prices, defaults and broad product claims that have changed. Learn the mechanisms and comparisons first. In particular, FIFO deduplication does not guarantee exactly-once business side effects; new S3 uploads are encrypted by default; a single-standby RDS deployment is not read scaling; Kubernetes replicas mean Pod copies. The CDN worked arithmetic is corrected in section 11.\n\n**Final active-recall drill:** explain the three sample short answers without looking; sketch a two-AZ web application; talk through an SQS failure/retry; talk through Pod creation; choose a storage/database service for a short scenario. Revisit whichever explanation you cannot complete clearly."
+    },
+    {
+      "id": 14,
+      "title": "Sources and coverage",
+      "markdown": "## Sources and coverage\nPrimary source: lectures.zip from https://github.com/harryoshea20107680/CloudComputing1Revision (downloaded from main; archive size 22,405,453 bytes). All 15 PDFs were reviewed; image-only diagrams/tables relevant to the notes were also inspected.\n\n| Lecture file | Covered principally in |\n| --- | --- |\n| Sample Questions.pdf; Module Outline.pdf | Assessment information and section 1 |\n| Cloud Computing Concepts.pdf | Section 2 |\n| Virtualisation.pdf; Virtualisation Summary.pdf | Section 3 |\n| AWS HA Fault Tolerance.pdf | Sections 4, 6, 8 |\n| AWS HA Fault Tolerance SNS SQS Notes.pdf | Sections 4, 6 |\n| AWS Well-Architected Framework.pdf | Section 5 |\n| AWS Storage.pdf; Storage.pdf | Section 7 |\n| AWS Databses.pdf | Section 8 |\n| Introduction to Docker  Kubernetes.pdf | Section 9 |\n| Serverless Computing.pdf | Sections 5, 6, 10 |\n| CDN.pdf | Section 11 |\n| Monitoring.pdf | Section 12 |\n\n**Lecturer-linked resources reviewed:**\n- Mike Loukides, The evolution of DevOps: https://www.oreilly.com/radar/the-evolution-of-devops/\n- IBM, Container Orchestration Explained: https://www.youtube.com/watch?v=kBF6Bvth0zw\n- IBM, Kubernetes Explained: https://www.youtube.com/watch?v=aSrqRSk43lY\n- IBM, How does Kubernetes create a Pod?: https://www.youtube.com/watch?v=BgrQ16r84pM\n- IBM, Kubernetes Ingress in 5 mins: https://www.youtube.com/watch?v=NPFbYpb0I7w\n\n**Primary documentation used to resolve important ambiguities:**\n- SQS visibility and retries: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html\n- SQS outage/deduplication behaviour: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/designing-for-outage-recovery-scenarios.html\n- RDS single-standby Multi-AZ: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html\n- S3 default encryption: https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-bucket-encryption.html\n- CloudFormation: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html\n- Lambda@Edge: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html\n- Kubernetes components: https://kubernetes.io/docs/concepts/overview/components/\n- Pod lifecycle: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/\n- Services: https://kubernetes.io/docs/concepts/services-networking/service/\n- Ingress: https://kubernetes.io/docs/concepts/services-networking/ingress/\n- HTTP Cache-Control: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control\n\nThese are revision notes, not an official marking scheme or a prediction of the assessment questions. Use the lecturer's question wording when selecting the most appropriate answer."
+    }
+  ],
+  "resources": [
+    {
+      "title": "Lecture archive",
+      "url": "https://github.com/harryoshea20107680/CloudComputing1Revision/blob/main/lectures.zip"
+    },
+    {
+      "title": "The evolution of DevOps · O’Reilly",
+      "url": "https://www.oreilly.com/radar/the-evolution-of-devops/"
+    },
+    {
+      "title": "Container Orchestration Explained · IBM",
+      "url": "https://www.youtube.com/watch?v=kBF6Bvth0zw"
+    },
+    {
+      "title": "Kubernetes Explained · IBM",
+      "url": "https://www.youtube.com/watch?v=aSrqRSk43lY"
+    },
+    {
+      "title": "How does Kubernetes create a Pod? · IBM",
+      "url": "https://www.youtube.com/watch?v=BgrQ16r84pM"
+    },
+    {
+      "title": "Kubernetes Ingress in 5 mins · IBM",
+      "url": "https://www.youtube.com/watch?v=NPFbYpb0I7w"
+    }
+  ],
+  "questions": [
+    {
+      "id": "foundations-self-service",
+      "topic": "foundations",
+      "type": "choice",
+      "prompt": "A developer provisions a VM through a portal without waiting for provider staff. Which cloud characteristic is demonstrated?",
+      "options": [
+        "Manual capacity planning",
+        "On-demand self-service",
+        "Community deployment",
+        "Hardware passthrough"
+      ],
+      "correct": 1,
+      "explanation": "Self-service lets customers provision resources without human interaction with the provider.",
+      "anchor": "On-demand self-service",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-pooling",
+      "topic": "foundations",
+      "type": "choice",
+      "prompt": "Several organisations share provider hardware while their workloads remain logically isolated. Which characteristic explains this?",
+      "options": [
+        "Point-in-time recovery",
+        "Resource pooling",
+        "Vertical scaling",
+        "Dedicated private hosting"
+      ],
+      "correct": 1,
+      "explanation": "A pooled infrastructure serves multiple tenants with logical isolation.",
+      "anchor": "Resource pooling",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-elasticity",
+      "topic": "foundations",
+      "type": "choice",
+      "prompt": "An application adds capacity at lunchtime and removes it afterwards. What is the most precise term?",
+      "options": [
+        "Encapsulation",
+        "Replication lag",
+        "Elasticity",
+        "Durability"
+      ],
+      "correct": 2,
+      "explanation": "Elasticity follows demand in both directions; scalability describes the ability to handle growth.",
+      "anchor": "Rapid elasticity",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-metering",
+      "topic": "foundations",
+      "type": "choice",
+      "prompt": "A provider records storage used and CPU consumption to support usage-based bills. Which characteristic applies?",
+      "options": [
+        "Community cloud",
+        "Binary translation",
+        "Measured service",
+        "Broad network access"
+      ],
+      "correct": 2,
+      "explanation": "Measured service monitors and meters resource consumption.",
+      "anchor": "Measured service",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-iaas",
+      "topic": "foundations",
+      "type": "choice",
+      "prompt": "For an EC2-style IaaS VM, which responsibility normally remains with the customer?",
+      "options": [
+        "Replacing failed physical disks",
+        "Maintaining the data-centre cooling",
+        "Maintaining the physical host hardware",
+        "Patching the guest operating system"
+      ],
+      "correct": 3,
+      "explanation": "IaaS customers manage the guest OS, applications, data and settings.",
+      "anchor": "IaaS",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-paas",
+      "topic": "foundations",
+      "type": "choice",
+      "prompt": "A team deploys its code while the provider manages the OS and language runtime. Which service model best fits?",
+      "options": [
+        "PaaS",
+        "IaaS",
+        "SaaS",
+        "Community cloud"
+      ],
+      "correct": 0,
+      "explanation": "A platform service manages the underlying runtime/platform; the customer supplies its application and data.",
+      "anchor": "PaaS",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-saas",
+      "topic": "foundations",
+      "type": "choice",
+      "prompt": "Employees use a provider-operated CRM application and configure their accounts. Which model is this?",
+      "options": [
+        "Grid computing",
+        "SaaS",
+        "IaaS",
+        "Bare-metal hosting"
+      ],
+      "correct": 1,
+      "explanation": "SaaS delivers the application itself; users still manage access and permitted settings.",
+      "anchor": "SaaS",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-responsibility",
+      "topic": "foundations",
+      "type": "choice",
+      "prompt": "Moving from VMs to managed services removes which responsibility?",
+      "options": [
+        "All responsibility for application configuration",
+        "Some infrastructure management, depending on the service",
+        "All responsibility for access permissions",
+        "All responsibility for stored data"
+      ],
+      "correct": 1,
+      "explanation": "Managed services shift infrastructure work to the provider, but data and permission responsibilities remain.",
+      "anchor": "Shared responsibility",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-private",
+      "topic": "foundations",
+      "type": "choice",
+      "prompt": "A cloud environment is dedicated to one organisation but hosted by a third party. What deployment model can it be?",
+      "options": [
+        "It must be community cloud",
+        "It cannot be cloud computing",
+        "Private cloud",
+        "It must be public cloud"
+      ],
+      "correct": 2,
+      "explanation": "Private describes exclusive organisational use, not necessarily on-premises ownership.",
+      "anchor": "Deployment models",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-hybrid",
+      "topic": "foundations",
+      "type": "choice",
+      "prompt": "An organisation connects its private environment to public-cloud resources. Which model is illustrated?",
+      "options": [
+        "Community cloud",
+        "SaaS only",
+        "Grid computing only",
+        "Hybrid cloud"
+      ],
+      "correct": 3,
+      "explanation": "Hybrid combines connected private and public environments.",
+      "anchor": "Deployment models",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-community",
+      "topic": "foundations",
+      "type": "choice",
+      "prompt": "Universities share a cloud designed around their common research requirements. Which deployment model best fits?",
+      "options": [
+        "Community cloud",
+        "Public cloud by definition",
+        "Single-tenant private cloud for one university",
+        "A Type 2 hypervisor"
+      ],
+      "correct": 0,
+      "explanation": "Community cloud serves organisations with shared requirements.",
+      "anchor": "community",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-virtualisation-alone",
+      "topic": "foundations",
+      "type": "choice",
+      "prompt": "A company runs several VMs but provisions them manually and has no usage metering. Which statement is strongest?",
+      "options": [
+        "Any VM host is automatically a complete cloud",
+        "Measured service requires each VM to have its own physical server",
+        "A hypervisor prevents resource pooling",
+        "Virtualisation alone does not establish all cloud characteristics"
+      ],
+      "correct": 3,
+      "explanation": "Virtualisation enables pooling, but self-service, automation and metering are separate cloud features.",
+      "anchor": "Virtualisation alone",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-az",
+      "topic": "foundations",
+      "type": "choice",
+      "prompt": "Which statement correctly describes an AWS Availability Zone?",
+      "options": [
+        "It is another name for a CloudFront edge location",
+        "It guarantees resilience to every regional outage",
+        "It contains one or more data centres within a Region",
+        "It is always an entire geographic Region"
+      ],
+      "correct": 2,
+      "explanation": "Regions contain multiple isolated AZs; AZs can contain more than one data centre.",
+      "anchor": "Geography",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-sdn",
+      "topic": "foundations",
+      "type": "choice",
+      "prompt": "What does software-defined networking separate?",
+      "options": [
+        "Control decisions from packet forwarding",
+        "Object storage from versioning",
+        "Guest virtual addresses from application data",
+        "Authentication from all access controls"
+      ],
+      "correct": 0,
+      "explanation": "SDN enables programmable control by separating control logic from the forwarding plane.",
+      "anchor": "Software-defined networking",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-economics",
+      "topic": "foundations",
+      "type": "choice",
+      "prompt": "Which is a sound explanation of cloud cost benefits?",
+      "options": [
+        "Elasticity removes the need to monitor spending",
+        "Usage-based capacity can reduce upfront investment, but idle resources still cost money",
+        "Cloud is always cheaper regardless of workload",
+        "Data transfer is always free"
+      ],
+      "correct": 1,
+      "explanation": "Cloud changes cost structure and flexibility; waste and transfer charges still matter.",
+      "anchor": "Economics",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-five-characteristics",
+      "topic": "foundations",
+      "type": "short",
+      "prompt": "Name the five essential cloud characteristics and briefly explain two.",
+      "model": "The five are on-demand self-service, broad network access, resource pooling, rapid elasticity and measured service. Self-service lets users provision without provider staff. Elasticity adjusts resources with demand; measured service tracks usage.",
+      "criteria": [
+        "Names self-service and broad network access.",
+        "Names resource pooling, rapid elasticity and measured service.",
+        "Correctly explains at least two of the five characteristics."
+      ],
+      "anchor": "Five essential characteristics",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-models",
+      "topic": "foundations",
+      "type": "short",
+      "prompt": "Compare IaaS, PaaS and SaaS using customer responsibility and one example for each.",
+      "model": "IaaS supplies infrastructure: the customer manages the guest OS and applications, e.g. EC2. PaaS also manages OS/runtime, leaving application code and data, e.g. Heroku. SaaS delivers a complete application, e.g. Salesforce; customers configure users, access and data use.",
+      "criteria": [
+        "IaaS: customer manages OS/application; valid example.",
+        "PaaS: provider manages OS/runtime; customer code/data; valid example.",
+        "SaaS: complete application; customer access/settings; valid example."
+      ],
+      "anchor": "Service model",
+      "sourceSection": 2
+    },
+    {
+      "id": "foundations-hybrid-tradeoff",
+      "topic": "foundations",
+      "type": "short",
+      "prompt": "A business keeps sensitive systems in a private environment and uses a public cloud for bursts. Identify the model and explain one benefit and one challenge.",
+      "model": "This is a hybrid deployment. Public resources can supply extra capacity while some systems remain in the private environment. Network latency, integration, security configuration and cross-environment management require planning.",
+      "criteria": [
+        "Identifies hybrid cloud and the connected private/public environments.",
+        "Explains a relevant benefit such as burst capacity or placement control.",
+        "Explains a concrete challenge such as latency, integration, security or management."
+      ],
+      "anchor": "Deployment models",
+      "sourceSection": 2
+    },
+    {
+      "id": "virtualisation-type-one",
+      "topic": "virtualisation",
+      "type": "choice",
+      "prompt": "Which is the defining property of a Type 1 hypervisor?",
+      "options": [
+        "It directly controls the host hardware",
+        "It must run as an application on a general-purpose host OS",
+        "It runs only one guest",
+        "It requires every guest OS to be modified"
+      ],
+      "correct": 0,
+      "explanation": "Type 1 describes the placement of the hypervisor directly over hardware.",
+      "anchor": "Type 1",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-type-two",
+      "topic": "virtualisation",
+      "type": "choice",
+      "prompt": "VirtualBox running on a laptop operating system is a typical example of what?",
+      "options": [
+        "A Type 2 hosted hypervisor",
+        "A bare-metal Type 1 hypervisor",
+        "An IOMMU",
+        "A Kubernetes scheduler"
+      ],
+      "correct": 0,
+      "explanation": "A hosted hypervisor runs on a host OS rather than directly controlling bare hardware.",
+      "anchor": "Type 2",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-consolidation",
+      "topic": "virtualisation",
+      "type": "choice",
+      "prompt": "Why can virtualisation reduce hardware and energy costs?",
+      "options": [
+        "It makes every application require no memory",
+        "It removes all host failures",
+        "It means every VM needs a dedicated NIC",
+        "It consolidates underused workloads on fewer physical servers"
+      ],
+      "correct": 3,
+      "explanation": "Consolidation improves utilisation, reducing physical machines, space and power needs.",
+      "anchor": "Benefits",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-sensitive-instructions",
+      "topic": "virtualisation",
+      "type": "choice",
+      "prompt": "Why was simple trap-and-emulate insufficient for some original x86 instructions?",
+      "options": [
+        "A VM could never execute instructions directly",
+        "Some sensitive instructions did not trap when the guest was deprivileged",
+        "All guest instructions trapped correctly but were free to execute",
+        "The CPU had no application mode"
+      ],
+      "correct": 1,
+      "explanation": "Sensitive instructions that fail to trap cannot reliably be intercepted by simple trap-and-emulate.",
+      "anchor": "Why x86 was difficult",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-binary-translation",
+      "topic": "virtualisation",
+      "type": "choice",
+      "prompt": "Which description matches binary translation?",
+      "options": [
+        "Rewrite problematic guest instructions while allowing safe instructions to run directly",
+        "Require applications to call an SNS topic",
+        "Map only network packets through a virtual switch",
+        "Replace every application with a container"
+      ],
+      "correct": 0,
+      "explanation": "Binary translation rewrites sensitive instruction sequences and can cache translated blocks.",
+      "anchor": "binary translation",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-hypercalls",
+      "topic": "virtualisation",
+      "type": "choice",
+      "prompt": "An aware guest asks the hypervisor to perform privileged operations using hypercalls. Which technique is this?",
+      "options": [
+        "Full replication",
+        "Load balancing",
+        "Paravirtualisation",
+        "HTTP caching"
+      ],
+      "correct": 2,
+      "explanation": "Paravirtualisation relies on guest cooperation through hypercalls.",
+      "anchor": "Paravirtualisation",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-hardware-assist",
+      "topic": "virtualisation",
+      "type": "choice",
+      "prompt": "Intel VT-x and AMD-V primarily provide support for what?",
+      "options": [
+        "S3 object replication",
+        "HTTP request routing",
+        "Device DMA isolation only",
+        "CPU virtualisation"
+      ],
+      "correct": 3,
+      "explanation": "VT-x and AMD-V support controlled guest execution. VT-d and AMD-Vi concern device/I/O access.",
+      "anchor": "Hardware-assisted",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-vm-exit",
+      "topic": "virtualisation",
+      "type": "choice",
+      "prompt": "A guest performs an intercepted operation and execution switches to the hypervisor. What happened?",
+      "options": [
+        "A VM entry",
+        "A cache hit",
+        "A read-replica promotion",
+        "A VM exit"
+      ],
+      "correct": 3,
+      "explanation": "A VM exit transfers control from guest execution to the hypervisor; VM entry resumes the guest.",
+      "anchor": "VM exit",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-state-structures",
+      "topic": "virtualisation",
+      "type": "choice",
+      "prompt": "Which pairing of virtual-machine control structures is correct?",
+      "options": [
+        "Intel VMCB and AMD VMCS",
+        "Intel EFS and AMD EBS",
+        "Intel TLB and AMD SQS",
+        "Intel VMCS and AMD VMCB"
+      ],
+      "correct": 3,
+      "explanation": "VMCS and VMCB hold guest execution state and control information for their respective architectures.",
+      "anchor": "VMCS",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-root-mode",
+      "topic": "virtualisation",
+      "type": "choice",
+      "prompt": "Which statement about a hardware-assisted guest kernel is correct?",
+      "options": [
+        "It must run as a normal ring-3 application in every implementation",
+        "It controls the hypervisor merely because it uses ring 0",
+        "Ring -1 is an additional formal numbered x86 privilege ring",
+        "It may run in ring 0 in guest/non-root mode while the hypervisor retains control"
+      ],
+      "correct": 3,
+      "explanation": "Guest/root execution modes are distinct from the ordinary ring numbers.",
+      "anchor": "ring 0 in non-root",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-address-translation",
+      "topic": "virtualisation",
+      "type": "choice",
+      "prompt": "Which address-translation sequence is used in virtualised memory?",
+      "options": [
+        "Host physical → DNS name → guest virtual",
+        "Guest virtual → object key → HTTP response",
+        "Guest physical → port number → guest virtual",
+        "Guest virtual → guest physical → host physical"
+      ],
+      "correct": 3,
+      "explanation": "The guest maps virtual to guest physical addresses; the hypervisor/hardware maps these to machine memory.",
+      "anchor": "guest virtual address",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-nested-paging",
+      "topic": "virtualisation",
+      "type": "choice",
+      "prompt": "What do Intel EPT and AMD NPT/RVI support?",
+      "options": [
+        "Only container image downloads",
+        "Only virtual NIC queue selection",
+        "Replacing the need for any memory isolation",
+        "Nested memory-address translation in hardware"
+      ],
+      "correct": 3,
+      "explanation": "Hardware nested paging reduces the work of maintaining software shadow mappings.",
+      "anchor": "EPT",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-iommu",
+      "topic": "virtualisation",
+      "type": "choice",
+      "prompt": "Why is an IOMMU useful for device passthrough?",
+      "options": [
+        "It replaces the CPU scheduler with a DNS resolver",
+        "It makes every guest share all host memory",
+        "It maps and isolates device DMA access to memory",
+        "It acts as an HTTP reverse proxy"
+      ],
+      "correct": 2,
+      "explanation": "Device/DMA address isolation is important when giving a guest access to a physical device.",
+      "anchor": "IOMMU",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-sriov",
+      "topic": "virtualisation",
+      "type": "choice",
+      "prompt": "What does SR-IOV allow a suitable physical device to expose?",
+      "options": [
+        "Multiple guest OS kernels inside one application",
+        "Multiple DNS zones only",
+        "Multiple virtual functions",
+        "Multiple independent data centres"
+      ],
+      "correct": 2,
+      "explanation": "SR-IOV partitions device functionality into virtual functions, such as virtual NIC functions.",
+      "anchor": "SR-IOV",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-goals",
+      "topic": "virtualisation",
+      "type": "choice",
+      "prompt": "Which set states the Popek–Goldberg virtualisation goals?",
+      "options": [
+        "Latency, traffic and errors",
+        "Security, cost and sustainability only",
+        "Ordering, deduplication and fan-out",
+        "Equivalence, resource control and efficiency"
+      ],
+      "correct": 3,
+      "explanation": "Guests should behave equivalently, the VMM retain resource control, and most instructions execute efficiently.",
+      "anchor": "Popek-Goldberg",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-compare-techniques",
+      "topic": "virtualisation",
+      "type": "short",
+      "prompt": "Compare binary translation, paravirtualisation and hardware-assisted virtualisation.",
+      "model": "Binary translation rewrites problematic instructions and supports unmodified guests. Paravirtualisation uses an aware/modified guest that issues hypercalls. Hardware assistance provides CPU guest modes and VM exits, allowing unmodified guests with hardware-controlled interception.",
+      "criteria": [
+        "Binary translation: rewrites problematic instructions; unmodified guest.",
+        "Paravirtualisation: guest cooperation/modification and hypercalls.",
+        "Hardware assistance: CPU support, guest modes/VM exits; unmodified guest."
+      ],
+      "anchor": "Technique",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-memory-path",
+      "topic": "virtualisation",
+      "type": "short",
+      "prompt": "Explain guest virtual, guest physical and host physical addresses, and how EPT/NPT help.",
+      "model": "A guest OS translates an application’s virtual address into an address in its apparent physical memory. That guest physical address must then map to actual host memory. EPT/NPT implement nested translation in hardware, reducing shadow-page-table maintenance.",
+      "criteria": [
+        "Explains guest virtual to guest physical translation.",
+        "Explains guest physical to actual host physical translation.",
+        "Explains hardware nested paging and reduced software shadow-table work."
+      ],
+      "anchor": "Memory:",
+      "sourceSection": 3
+    },
+    {
+      "id": "virtualisation-isolation-limit",
+      "topic": "virtualisation",
+      "type": "short",
+      "prompt": "Give two benefits of placing several VMs on one server and explain why this alone does not provide high availability.",
+      "model": "VMs can improve utilisation through consolidation and isolate/encapsulate guest workloads. All VMs still depend on their shared host: its failure can stop them together. Availability requires redundancy and recovery across failure boundaries.",
+      "criteria": [
+        "Explains consolidation/utilisation or reduced hardware costs.",
+        "Explains isolation, encapsulation or portability.",
+        "Identifies the shared host failure and need for redundancy/recovery."
+      ],
+      "anchor": "Benefits",
+      "sourceSection": 3
+    },
+    {
+      "id": "availability-ha-ft",
+      "topic": "availability",
+      "type": "choice",
+      "prompt": "Which description best matches high availability?",
+      "options": [
+        "Minimising downtime through redundancy and recovery",
+        "Guaranteeing that no component ever fails",
+        "Keeping every backup indefinitely",
+        "Increasing only the size of one disk"
+      ],
+      "correct": 0,
+      "explanation": "HA focuses on keeping service available even though components can fail.",
+      "anchor": "HA:",
+      "sourceSection": 4
+    },
+    {
+      "id": "availability-durability",
+      "topic": "availability",
+      "type": "choice",
+      "prompt": "Data remains intact during an outage but cannot currently be read. Which property is preserved?",
+      "options": [
+        "Availability, while durability is lost",
+        "Neither, because these words mean the same thing",
+        "Elasticity, because a backup is running",
+        "Durability, while availability is temporarily lost"
+      ],
+      "correct": 3,
+      "explanation": "Durability concerns retaining data; availability concerns being able to access the service.",
+      "anchor": "Durability",
+      "sourceSection": 4
+    },
+    {
+      "id": "availability-nines",
+      "topic": "availability",
+      "type": "choice",
+      "prompt": "Approximately how much annual downtime does 99.9% availability permit in a 365-day year?",
+      "options": [
+        "52.6 minutes",
+        "5.26 minutes",
+        "87.6 days",
+        "8.76 hours"
+      ],
+      "correct": 3,
+      "explanation": "The unavailable fraction is 0.001; 0.001 × 365 × 24 = 8.76 hours.",
+      "anchor": "99.9%",
+      "sourceSection": 4
+    },
+    {
+      "id": "availability-horizontal",
+      "topic": "availability",
+      "type": "choice",
+      "prompt": "An application replaces two servers with six equally sized servers. What is this?",
+      "options": [
+        "A reduction in desired capacity",
+        "A storage lifecycle transition",
+        "Horizontal scaling out",
+        "Vertical scaling up"
+      ],
+      "correct": 2,
+      "explanation": "Scale out adds instances or replicas; scale up increases resources in an individual instance.",
+      "anchor": "Horizontal scaling",
+      "sourceSection": 4
+    },
+    {
+      "id": "availability-asg",
+      "topic": "availability",
+      "type": "choice",
+      "prompt": "Which service maintains desired EC2 instance count and replaces unhealthy instances?",
+      "options": [
+        "Route 53 weighted DNS alone",
+        "An Auto Scaling group",
+        "An ALB alone",
+        "An S3 bucket policy"
+      ],
+      "correct": 1,
+      "explanation": "An ASG maintains instance capacity. Load balancing distributes traffic to targets.",
+      "anchor": "Auto Scaling group",
+      "sourceSection": 4
+    },
+    {
+      "id": "availability-alarm",
+      "topic": "availability",
+      "type": "choice",
+      "prompt": "What is CloudWatch’s role in a metric-based scaling design?",
+      "options": [
+        "It directly replaces every web request with a cached object",
+        "It is the database’s synchronous standby",
+        "It assigns Kubernetes Pods to nodes",
+        "Metrics and alarms can trigger scaling actions"
+      ],
+      "correct": 3,
+      "explanation": "CloudWatch supplies measurements and alarm signals used by scaling policies.",
+      "anchor": "CloudWatch",
+      "sourceSection": 4
+    },
+    {
+      "id": "availability-alb",
+      "topic": "availability",
+      "type": "choice",
+      "prompt": "A web app must route /images to one service and /orders to another. Which load balancer best fits?",
+      "options": [
+        "An Elastic IP by itself",
+        "Application Load Balancer",
+        "Network Load Balancer using only connection-level routing",
+        "S3 Intelligent-Tiering"
+      ],
+      "correct": 1,
+      "explanation": "ALB provides Layer 7 host/path routing for HTTP/HTTPS applications.",
+      "anchor": "ALB",
+      "sourceSection": 4
+    },
+    {
+      "id": "availability-nlb",
+      "topic": "availability",
+      "type": "choice",
+      "prompt": "Which requirement most directly points to an NLB?",
+      "options": [
+        "Low-latency Layer 4 traffic handling with static IP addresses",
+        "Rendering HTML templates in the client",
+        "Storing object versions",
+        "Selecting HTTP paths as the primary rule"
+      ],
+      "correct": 0,
+      "explanation": "NLB operates at the connection/transport layer; ALB is the usual HTTP path-routing choice.",
+      "anchor": "NLB",
+      "sourceSection": 4
+    },
+    {
+      "id": "availability-sample-elb",
+      "topic": "availability",
+      "type": "choice",
+      "prompt": "A web app’s EC2 instances behind an ELB receive requests successfully. Which condition must be in place in the lecturer’s sample?",
+      "options": [
+        "The instances must all be in public subnets",
+        "All of those conditions are required",
+        "The instance security group accepts traffic from the ELB’s security group",
+        "The instances must all have public IP addresses"
+      ],
+      "correct": 2,
+      "explanation": "The sample answer is c. Backends may use private addresses/subnets; the relevant traffic must be permitted.",
+      "anchor": "ELB successfully",
+      "sourceSection": 1,
+      "sample": true
+    },
+    {
+      "id": "availability-draining",
+      "topic": "availability",
+      "type": "choice",
+      "prompt": "What is the purpose of connection draining / deregistration delay?",
+      "options": [
+        "Allow in-flight work to finish when a target is removed",
+        "Guarantee that every target stays online forever",
+        "Create a new database for each connection",
+        "Delete all queued work before scaling in"
+      ],
+      "correct": 0,
+      "explanation": "Graceful removal avoids abruptly terminating requests already being served.",
+      "anchor": "connection draining",
+      "sourceSection": 4
+    },
+    {
+      "id": "availability-sticky",
+      "topic": "availability",
+      "type": "choice",
+      "prompt": "A load balancer repeatedly sends one client to the same target. Which feature might explain this?",
+      "options": [
+        "Read-replica promotion",
+        "Sticky sessions",
+        "A dead-letter queue",
+        "Object versioning"
+      ],
+      "correct": 1,
+      "explanation": "Session affinity binds a client to a target; externalising state reduces dependence on that affinity.",
+      "anchor": "sticky sessions",
+      "sourceSection": 4
+    },
+    {
+      "id": "availability-stateless",
+      "topic": "availability",
+      "type": "choice",
+      "prompt": "Which design makes application instances easiest to replace during scaling or failure?",
+      "options": [
+        "Keep durable and session state in an external database/cache",
+        "Keep the only copy of every session on one instance’s local disk",
+        "Require clients to remember a particular failed instance IP",
+        "Put all tiers on a single server"
+      ],
+      "correct": 0,
+      "explanation": "External state lets any healthy application instance handle a request.",
+      "anchor": "shared state",
+      "sourceSection": 4
+    },
+    {
+      "id": "availability-az-redundancy",
+      "topic": "availability",
+      "type": "choice",
+      "prompt": "An app has ten servers, all in one AZ. Which failure remains a significant shared risk?",
+      "options": [
+        "Failure of one CPU core necessarily losing all stored S3 objects",
+        "One client closing its browser",
+        "A single cache hit",
+        "An outage of that Availability Zone"
+      ],
+      "correct": 3,
+      "explanation": "More instances within one failure boundary do not protect against that boundary’s outage.",
+      "anchor": "multiple AZs",
+      "sourceSection": 4
+    },
+    {
+      "id": "availability-dns",
+      "topic": "availability",
+      "type": "choice",
+      "prompt": "Route 53 should send users to a secondary endpoint only if the primary fails health checks. Which policy fits?",
+      "options": [
+        "Simple routing only",
+        "Geolocation only",
+        "A storage lifecycle policy",
+        "Failover"
+      ],
+      "correct": 3,
+      "explanation": "Failover routing supports primary/secondary endpoint selection based on health.",
+      "anchor": "failover =",
+      "sourceSection": 4
+    },
+    {
+      "id": "availability-nat",
+      "topic": "availability",
+      "type": "choice",
+      "prompt": "In the lecture’s two-AZ design, why put a NAT gateway in each AZ for private instances?",
+      "options": [
+        "Make database replication unnecessary",
+        "Reduce dependence on one AZ’s NAT gateway and route egress locally",
+        "Allow inbound public requests directly to every private instance",
+        "Turn a private EC2 instance into an S3 bucket"
+      ],
+      "correct": 1,
+      "explanation": "A single zonal NAT dependency can affect both application tiers if its AZ fails.",
+      "anchor": "NAT gateway",
+      "sourceSection": 4
+    },
+    {
+      "id": "availability-design-ha",
+      "topic": "availability",
+      "type": "short",
+      "prompt": "Describe a highly available two-AZ web application using ALB, EC2 and RDS.",
+      "model": "Place an internet-facing ALB across public subnets in two AZs. Use an ASG for stateless application instances in private subnets in both AZs, allowing traffic from the ALB. Use RDS Multi-AZ for database failover and externalise session state; avoid a single NAT dependency if internet egress is needed.",
+      "criteria": [
+        "ALB and application capacity span at least two AZs.",
+        "ASG/health checks and permitted ALB-to-instance traffic; replaceable/stateless app instances.",
+        "Database HA in another AZ and removal of relevant single points of failure."
+      ],
+      "anchor": "Typical HA web app",
+      "sourceSection": 4
+    },
+    {
+      "id": "availability-scaling-comparison",
+      "topic": "availability",
+      "type": "short",
+      "prompt": "Distinguish load balancing, Auto Scaling and elasticity in a sudden traffic surge.",
+      "model": "The load balancer spreads requests across healthy targets. Auto Scaling increases capacity according to policy and maintains desired healthy instances. Elasticity is the overall ability to grow and later shrink resources with demand.",
+      "criteria": [
+        "Load balancer distributes traffic among healthy targets.",
+        "Auto Scaling adds/removes/maintains capacity according to desired size/policies.",
+        "Elasticity includes shrinking again as demand decreases."
+      ],
+      "anchor": "Concept/service",
+      "sourceSection": 4
+    },
+    {
+      "id": "availability-availability-maths",
+      "topic": "availability",
+      "type": "short",
+      "prompt": "Calculate annual permitted downtime at 99.99% availability, using 365 days. Show your method.",
+      "model": "Unavailable fraction = 1 − 0.9999 = 0.0001. There are 365 × 24 × 60 = 525,600 minutes/year. Allowed downtime = 525,600 × 0.0001 = 52.56 minutes, about 52.6 minutes/year.",
+      "criteria": [
+        "Uses 0.0001 as the unavailable fraction.",
+        "Converts a 365-day year consistently into time units.",
+        "Gives about 52.6 minutes (0.876 hours) per year with units."
+      ],
+      "anchor": "Availability (%)",
+      "sourceSection": 4
+    },
+    {
+      "id": "architecture-rto",
+      "topic": "architecture",
+      "type": "choice",
+      "prompt": "A business requires its service to recover within two hours. Which objective is being specified?",
+      "options": [
+        "RPO",
+        "IOPS",
+        "TTL",
+        "RTO"
+      ],
+      "correct": 3,
+      "explanation": "Recovery time objective is the target maximum time to restore service.",
+      "anchor": "RTO =",
+      "sourceSection": 5
+    },
+    {
+      "id": "architecture-rpo",
+      "topic": "architecture",
+      "type": "choice",
+      "prompt": "A business can tolerate losing at most ten minutes of recent changes. Which objective is ten minutes?",
+      "options": [
+        "RTO",
+        "Availability percentage",
+        "Queue visibility timeout",
+        "RPO"
+      ],
+      "correct": 3,
+      "explanation": "Recovery point objective expresses the acceptable data-loss window in time.",
+      "anchor": "RPO =",
+      "sourceSection": 5
+    },
+    {
+      "id": "architecture-backup-age",
+      "topic": "architecture",
+      "type": "choice",
+      "prompt": "A failure occurs at 14:00. The latest recoverable copy is from 13:30. What data-loss window does this imply?",
+      "options": [
+        "Up to 30 minutes of changes",
+        "Exactly 30 minutes to restore the service",
+        "No possible data loss",
+        "An RTO of zero"
+      ],
+      "correct": 0,
+      "explanation": "Backup age describes potentially lost changes; it does not determine the restore duration.",
+      "anchor": "30 minutes",
+      "sourceSection": 5
+    },
+    {
+      "id": "architecture-backup-restore",
+      "topic": "architecture",
+      "type": "choice",
+      "prompt": "Which DR strategy normally has the lowest ongoing infrastructure cost and the most rebuilding work?",
+      "options": [
+        "A full-capacity hot duplicate",
+        "Backup and restore",
+        "Warm standby",
+        "Multi-site active-active"
+      ],
+      "correct": 1,
+      "explanation": "Backup-and-restore keeps recovery data but requires provisioning/restoration when needed.",
+      "anchor": "Backup and restore",
+      "sourceSection": 5
+    },
+    {
+      "id": "architecture-pilot",
+      "topic": "architecture",
+      "type": "choice",
+      "prompt": "Only essential replicated data/database components remain running in the recovery environment. Which strategy fits?",
+      "options": [
+        "Pilot light",
+        "Warm standby",
+        "Multi-site active-active",
+        "No recovery preparation"
+      ],
+      "correct": 0,
+      "explanation": "Pilot light keeps the essential core ready while other tiers must be started/scaled.",
+      "anchor": "Pilot light",
+      "sourceSection": 5
+    },
+    {
+      "id": "architecture-warm",
+      "topic": "architecture",
+      "type": "choice",
+      "prompt": "A complete recovery application is running at reduced capacity. Which DR strategy is this?",
+      "options": [
+        "Single-AZ deployment with no secondary environment",
+        "Warm standby",
+        "Backup only",
+        "Pilot light with no application tier"
+      ],
+      "correct": 1,
+      "explanation": "Warm standby has a working smaller copy ready to scale and receive traffic.",
+      "anchor": "Warm standby",
+      "sourceSection": 5
+    },
+    {
+      "id": "architecture-active-active",
+      "topic": "architecture",
+      "type": "choice",
+      "prompt": "Two sites both serve production users and can absorb traffic after a failure. Which strategy best describes this?",
+      "options": [
+        "Backup and restore",
+        "Cold archive",
+        "Pilot light",
+        "Multi-site active-active"
+      ],
+      "correct": 3,
+      "explanation": "Both sites are active; rapid recovery is possible at higher cost and complexity.",
+      "anchor": "Multi-site active-active",
+      "sourceSection": 5
+    },
+    {
+      "id": "architecture-replication-backup",
+      "topic": "architecture",
+      "type": "choice",
+      "prompt": "Why should a replicated database still have independent backups?",
+      "options": [
+        "Replication always prevents all database access",
+        "Backups are required only to increase CPU capacity",
+        "Replicas can never fail",
+        "Replication may copy accidental deletion or corruption"
+      ],
+      "correct": 3,
+      "explanation": "Copies that track live changes can reproduce destructive changes; independent recovery points serve another purpose.",
+      "anchor": "Replication can copy corruption",
+      "sourceSection": 5
+    },
+    {
+      "id": "architecture-pillars",
+      "topic": "architecture",
+      "type": "choice",
+      "prompt": "Which option contains only Well-Architected pillars?",
+      "options": [
+        "Template, stack and parameter",
+        "Reliability, performance efficiency and sustainability",
+        "IaaS, PaaS and SaaS",
+        "Latency, traffic and saturation"
+      ],
+      "correct": 1,
+      "explanation": "These are three of the six pillars; the others are operational excellence, security and cost optimisation.",
+      "anchor": "Six Well-Architected pillars",
+      "sourceSection": 5
+    },
+    {
+      "id": "architecture-security-pillar",
+      "topic": "architecture",
+      "type": "choice",
+      "prompt": "Least privilege, MFA and encryption most directly support which pillar?",
+      "options": [
+        "Sustainability",
+        "Cost optimisation only",
+        "Performance efficiency only",
+        "Security"
+      ],
+      "correct": 3,
+      "explanation": "These controls protect identities, permissions and data.",
+      "anchor": "defence in depth",
+      "sourceSection": 5
+    },
+    {
+      "id": "architecture-operational",
+      "topic": "architecture",
+      "type": "choice",
+      "prompt": "Automating operations and learning from incidents most directly support which pillar?",
+      "options": [
+        "Broad network access",
+        "Object durability",
+        "Operational excellence",
+        "Read scaling"
+      ],
+      "correct": 2,
+      "explanation": "Operational excellence covers operating, observing and improving systems.",
+      "anchor": "Operational excellence",
+      "sourceSection": 5
+    },
+    {
+      "id": "architecture-template-stack",
+      "topic": "architecture",
+      "type": "choice",
+      "prompt": "Which CloudFormation statement is correct?",
+      "options": [
+        "A stack can contain only one resource",
+        "A template describes resources; a stack is the deployed collection",
+        "A stack is the source-code editor; a template is the physical server",
+        "A template is always an already-running EC2 instance"
+      ],
+      "correct": 1,
+      "explanation": "Templates specify desired resources; deployed resources are managed together as stacks.",
+      "anchor": "template",
+      "sourceSection": 5
+    },
+    {
+      "id": "architecture-cfn-limits",
+      "topic": "architecture",
+      "type": "choice",
+      "prompt": "A template deploys one web server in one AZ. Which claim is justified?",
+      "options": [
+        "A stack cannot fail because it is declarative",
+        "Version control prevents physical host failures",
+        "CloudFormation makes deployment repeatable but does not add resilience absent from the design",
+        "Using CloudFormation automatically creates a second Region"
+      ],
+      "correct": 2,
+      "explanation": "Infrastructure automation reproduces the specified architecture, including its limitations.",
+      "anchor": "poorly designed",
+      "sourceSection": 5
+    },
+    {
+      "id": "architecture-audit-tools",
+      "topic": "architecture",
+      "type": "choice",
+      "prompt": "You need to investigate which identity made an AWS API call. Which service is most directly relevant?",
+      "options": [
+        "CloudFormation",
+        "EFS",
+        "Auto Scaling",
+        "CloudTrail"
+      ],
+      "correct": 3,
+      "explanation": "CloudTrail records account/API activity; CloudWatch is for monitoring signals.",
+      "anchor": "CloudTrail",
+      "sourceSection": 5
+    },
+    {
+      "id": "architecture-config-tools",
+      "topic": "architecture",
+      "type": "choice",
+      "prompt": "Which service records and evaluates resource configuration rather than provisioning it?",
+      "options": [
+        "AWS Config",
+        "CloudFormation",
+        "Route 53",
+        "SQS"
+      ],
+      "correct": 0,
+      "explanation": "Config supports configuration tracking/evaluation, while CloudFormation creates and manages infrastructure.",
+      "anchor": "AWS Config",
+      "sourceSection": 5
+    },
+    {
+      "id": "architecture-sample-cfn",
+      "topic": "architecture",
+      "type": "short",
+      "prompt": "One CloudFormation template creates development and production environments, each containing a load balancer and Auto Scaling group. Explain the benefits.",
+      "model": "A template provides repeatable, consistent infrastructure and reduces manual mistakes. CloudFormation provisions related resources and handles dependencies as a stack. Parameters and version control allow controlled environment differences, reviewed changes and rebuilding for testing or recovery.",
+      "criteria": [
+        "Repeatability/consistency and fewer manual configuration errors.",
+        "Automated provisioning/dependencies and stack-based management.",
+        "Parameters or version control support environment reuse and rebuilding/testing/recovery."
+      ],
+      "anchor": "Why use CloudFormation",
+      "sourceSection": 1,
+      "sample": true
+    },
+    {
+      "id": "architecture-compare-recovery",
+      "topic": "architecture",
+      "type": "short",
+      "prompt": "Contrast RTO and RPO, then explain how backup frequency and recovery automation affect them.",
+      "model": "RTO is the recovery-time target; RPO is the tolerated data-loss window. More frequent recoverable backups or replication can reduce the data-loss window. Automated provisioning, tested restoration and warm resources can reduce recovery time.",
+      "criteria": [
+        "Correctly distinguishes recovery time from data-loss window.",
+        "Connects backup frequency/replication to RPO.",
+        "Connects tested automation or warm resources to RTO."
+      ],
+      "anchor": "RTO =",
+      "sourceSection": 5
+    },
+    {
+      "id": "architecture-dr-progression",
+      "topic": "architecture",
+      "type": "short",
+      "prompt": "Compare pilot light, warm standby and multi-site active-active in readiness and ongoing cost.",
+      "model": "Pilot light keeps an essential core running, so other tiers must start. Warm standby runs the full application at reduced capacity and scales during recovery. Active-active sites already serve traffic. Readiness and cost generally rise across these approaches; actual RPO depends on data protection/replication.",
+      "criteria": [
+        "Pilot light: essential core, remaining tiers need starting.",
+        "Warm standby: complete but reduced-capacity running application.",
+        "Active-active: both sites serve traffic; generally greater readiness and cost."
+      ],
+      "anchor": "DR strategy",
+      "sourceSection": 5
+    },
+    {
+      "id": "messaging-decoupling",
+      "topic": "messaging",
+      "type": "choice",
+      "prompt": "Why put a queue between an order API and a slow worker?",
+      "options": [
+        "Guarantee that the worker can never fail",
+        "Force the API to wait for every task to finish",
+        "Make all order processing synchronous",
+        "Buffer work so producers and consumers can run and scale independently"
+      ],
+      "correct": 3,
+      "explanation": "A queue decouples timing and absorbs bursts while workers consume at their own rate.",
+      "anchor": "Loose coupling",
+      "sourceSection": 6
+    },
+    {
+      "id": "messaging-sqs-sns",
+      "topic": "messaging",
+      "type": "choice",
+      "prompt": "Which pairing is correct?",
+      "options": [
+        "SQS: broadcast email only; SNS: consumer-polled work queue",
+        "SQS: work queue; SNS: publish/subscribe topic",
+        "SQS: HTTP CDN; SNS: block volume",
+        "SQS: guest hypervisor; SNS: database standby"
+      ],
+      "correct": 1,
+      "explanation": "SQS buffers work for consumers; SNS distributes published events to subscriptions.",
+      "anchor": "SQS | SNS",
+      "sourceSection": 6
+    },
+    {
+      "id": "messaging-receive",
+      "topic": "messaging",
+      "type": "choice",
+      "prompt": "After a consumer receives an SQS message, what normally happens?",
+      "options": [
+        "Every subscriber receives a new database",
+        "The message can never be retried",
+        "The message becomes temporarily invisible but is not yet deleted",
+        "The message is permanently deleted immediately"
+      ],
+      "correct": 2,
+      "explanation": "The consumer must delete successfully processed messages; receive starts an invisibility period.",
+      "anchor": "Receiving is not deleting",
+      "sourceSection": 6
+    },
+    {
+      "id": "messaging-failed-consumer",
+      "topic": "messaging",
+      "type": "choice",
+      "prompt": "A worker receives a message, then crashes before deleting it. What enables another attempt?",
+      "options": [
+        "Changing the S3 storage class",
+        "Increasing the ALB certificate lifetime",
+        "Deleting the queue’s IAM role",
+        "Expiry of the visibility timeout"
+      ],
+      "correct": 3,
+      "explanation": "Once visibility expires, the undeleted message can become available again.",
+      "anchor": "visibility timeout",
+      "sourceSection": 6
+    },
+    {
+      "id": "messaging-short-timeout",
+      "topic": "messaging",
+      "type": "choice",
+      "prompt": "Processing usually takes 60 seconds but visibility timeout is 10 seconds. What is the main risk?",
+      "options": [
+        "Every message is permanently hidden for 60 seconds",
+        "Another worker may receive the message before processing finishes",
+        "The message is automatically converted to an SNS topic",
+        "The queue immediately loses all persisted messages"
+      ],
+      "correct": 1,
+      "explanation": "Too-short visibility can cause concurrent/repeated processing; extend it to cover the work.",
+      "anchor": "too short",
+      "sourceSection": 6
+    },
+    {
+      "id": "messaging-standard",
+      "topic": "messaging",
+      "type": "choice",
+      "prompt": "Which guarantee describes SQS Standard queues?",
+      "options": [
+        "At-least-once delivery with best-effort ordering",
+        "No duplicate deliveries under any failure",
+        "Strict order across all producers and consumers",
+        "Exactly-once database writes automatically"
+      ],
+      "correct": 0,
+      "explanation": "Standard queues can duplicate or reorder messages, so consumers must tolerate this.",
+      "anchor": "Standard queues",
+      "sourceSection": 6
+    },
+    {
+      "id": "messaging-fifo-scope",
+      "topic": "messaging",
+      "type": "choice",
+      "prompt": "For an SQS FIFO queue, ordering is maintained within what?",
+      "options": [
+        "Every queue in a Region together",
+        "Every SNS subscription regardless of group",
+        "A message group",
+        "Every AWS account globally"
+      ],
+      "correct": 2,
+      "explanation": "FIFO ordering is scoped to a message group; different groups can progress independently.",
+      "anchor": "each message group",
+      "sourceSection": 6
+    },
+    {
+      "id": "messaging-idempotency",
+      "topic": "messaging",
+      "type": "choice",
+      "prompt": "A payment worker receives the same order twice. Which design is safest?",
+      "options": [
+        "Use the order ID to ensure the business effect happens only once",
+        "Charge the card on every delivery because FIFO prevents retries",
+        "Delete all messages before checking their contents",
+        "Use a shorter visibility timeout as the only duplicate control"
+      ],
+      "correct": 0,
+      "explanation": "Idempotency prevents duplicate business effects even when delivery or processing is retried.",
+      "anchor": "idempotency",
+      "sourceSection": 6
+    },
+    {
+      "id": "messaging-dlq",
+      "topic": "messaging",
+      "type": "choice",
+      "prompt": "Which action is the purpose of an SQS dead-letter queue?",
+      "options": [
+        "Isolate repeatedly unsuccessful messages for investigation and possible redrive",
+        "Automatically repair invalid message contents",
+        "Broadcast every successfully processed message to all workers",
+        "Guarantee that failures never happen"
+      ],
+      "correct": 0,
+      "explanation": "A DLQ separates problematic work; developers still need to diagnose and fix the cause.",
+      "anchor": "DLQ:",
+      "sourceSection": 6
+    },
+    {
+      "id": "messaging-redrive",
+      "topic": "messaging",
+      "type": "choice",
+      "prompt": "What does maxReceiveCount control in a source queue’s redrive policy?",
+      "options": [
+        "The receive-attempt threshold before a message is moved to the DLQ",
+        "The maximum number of EC2 instances behind an ALB",
+        "The SNS subscriber count",
+        "The number of characters in a Lambda handler name"
+      ],
+      "correct": 0,
+      "explanation": "Repeated receives without successful completion eventually send the message to the configured DLQ.",
+      "anchor": "maxReceiveCount",
+      "sourceSection": 6
+    },
+    {
+      "id": "messaging-long-poll",
+      "topic": "messaging",
+      "type": "choice",
+      "prompt": "Why use SQS long polling?",
+      "options": [
+        "Force each consumer to process every message",
+        "Reduce empty responses by waiting for messages to become available",
+        "Make the sender wait for the full business process",
+        "Disable all retry behaviour"
+      ],
+      "correct": 1,
+      "explanation": "Long polling reduces empty polls and request cost.",
+      "anchor": "long polling",
+      "sourceSection": 6
+    },
+    {
+      "id": "messaging-fanout",
+      "topic": "messaging",
+      "type": "choice",
+      "prompt": "Thumbnail and email teams must each process every upload with independent backlogs. Which design fits?",
+      "options": [
+        "SNS topic with a separate SQS queue for each team",
+        "Both teams competing on the same SQS queue",
+        "One queue deleted after the first receive",
+        "One sticky ALB session per upload"
+      ],
+      "correct": 0,
+      "explanation": "Separate subscribed queues give each group a copy and its own durable backlog.",
+      "anchor": "Fan-out",
+      "sourceSection": 6
+    },
+    {
+      "id": "messaging-competing",
+      "topic": "messaging",
+      "type": "choice",
+      "prompt": "Five workers consume from one SQS queue. What is the intended processing pattern?",
+      "options": [
+        "Every worker is guaranteed its own copy of every message",
+        "The queue turns into five separate topics automatically",
+        "Messages remain visible forever until all five workers agree",
+        "Competing consumers share the workload"
+      ],
+      "correct": 3,
+      "explanation": "A single queue distributes work among workers rather than broadcasting a separate copy to each.",
+      "anchor": "ONE queue",
+      "sourceSection": 6
+    },
+    {
+      "id": "messaging-exchange",
+      "topic": "messaging",
+      "type": "choice",
+      "prompt": "Which RabbitMQ exchange routes messages by an exact routing-key match?",
+      "options": [
+        "Topic pattern matching",
+        "Headers matching",
+        "Direct",
+        "Fanout"
+      ],
+      "correct": 2,
+      "explanation": "Direct exchanges match the routing key exactly; topic exchanges match patterns.",
+      "anchor": "Direct",
+      "sourceSection": 6
+    },
+    {
+      "id": "messaging-microservices-tradeoff",
+      "topic": "messaging",
+      "type": "choice",
+      "prompt": "What is a realistic microservices trade-off?",
+      "options": [
+        "No network latency and no consistency issues",
+        "All components must use one language and deploy together",
+        "Every service failure necessarily destroys the whole database",
+        "Independent deployment/scaling at the cost of more distributed coordination and failure handling"
+      ],
+      "correct": 3,
+      "explanation": "Microservices reduce some coupling but introduce network and distributed-system complexity.",
+      "anchor": "Microservices",
+      "sourceSection": 6
+    },
+    {
+      "id": "messaging-sample-dlq",
+      "topic": "messaging",
+      "type": "short",
+      "prompt": "What is the purpose of a dead-letter queue in Amazon SQS?",
+      "model": "A DLQ holds messages that repeatedly fail processing after the configured receive-attempt threshold. This isolates problematic messages and lets developers inspect the cause. After fixing the problem, messages can be redriven to retry processing; the DLQ does not repair them itself.",
+      "criteria": [
+        "Repeatedly unsuccessful messages move after a configured receive threshold.",
+        "Isolation prevents problematic work repeatedly obstructing normal processing.",
+        "Inspection/fixing and possible redrive; no automatic repair."
+      ],
+      "anchor": "What is an SQS dead-letter",
+      "sourceSection": 1,
+      "sample": true
+    },
+    {
+      "id": "messaging-retry-lifecycle",
+      "topic": "messaging",
+      "type": "short",
+      "prompt": "Explain the SQS receive/process/delete lifecycle and what happens if a worker fails.",
+      "model": "The producer sends a message. Receiving makes it temporarily invisible while a consumer processes it. The consumer deletes it after success; without deletion it can reappear when visibility expires. Repeated failures can lead to a DLQ, and idempotent handlers protect against duplicate business effects.",
+      "criteria": [
+        "Receive hides the message temporarily; it does not delete it.",
+        "Success requires deletion; failure/timeout allows retry.",
+        "Mentions appropriate visibility duration plus DLQ or idempotent processing."
+      ],
+      "anchor": "SQS lifecycle",
+      "sourceSection": 6
+    },
+    {
+      "id": "messaging-fanout-design",
+      "topic": "messaging",
+      "type": "short",
+      "prompt": "Design an upload pipeline in which mobile-image and web-image workers each receive every upload and can scale separately.",
+      "model": "Publish the upload event to an SNS topic. Subscribe a separate SQS queue for each processing group, then have each group’s workers consume its own queue. This provides a copy for each pipeline, independent buffering/scaling and failure isolation; workers on one queue share rather than broadcast work.",
+      "criteria": [
+        "SNS topic publishes each upload event to subscribers.",
+        "Separate subscribed SQS queues for mobile and web workers.",
+        "Explains independent backlogs/scaling/failure handling and competing consumers within each queue."
+      ],
+      "anchor": "Fan-out",
+      "sourceSection": 6
+    },
+    {
+      "id": "storage-sample-s3",
+      "topic": "storage",
+      "type": "choice",
+      "prompt": "Which service best fits the lecturer’s requirement: “Your web application needs large-scale storage capacity and performance”?",
+      "options": [
+        "Amazon EBS",
+        "Amazon S3",
+        "Amazon Glacier",
+        "EC2 Instance Store"
+      ],
+      "correct": 1,
+      "explanation": "The sample’s best answer is S3 for scalable web object storage. An explicit block-disk requirement would point to EBS.",
+      "anchor": "Web application needs",
+      "sourceSection": 1,
+      "sample": true
+    },
+    {
+      "id": "storage-boot-disk",
+      "topic": "storage",
+      "type": "choice",
+      "prompt": "An EC2 instance needs a persistent operating-system boot volume. Which service fits?",
+      "options": [
+        "An SNS topic",
+        "An EFS object bucket",
+        "EBS SSD volume",
+        "S3 Glacier Deep Archive"
+      ],
+      "correct": 2,
+      "explanation": "EBS supplies block devices suitable for OS disks; S3 is API-accessed object storage.",
+      "anchor": "EBS",
+      "sourceSection": 7
+    },
+    {
+      "id": "storage-shared-files",
+      "topic": "storage",
+      "type": "choice",
+      "prompt": "Several Linux instances need concurrent access to the same filesystem. Which option best fits?",
+      "options": [
+        "Each instance’s unshared instance store",
+        "S3 as a directly attached boot disk",
+        "An SQS visibility timeout",
+        "Amazon EFS"
+      ],
+      "correct": 3,
+      "explanation": "EFS exposes a shared NFS filesystem to multiple clients.",
+      "anchor": "EFS",
+      "sourceSection": 7
+    },
+    {
+      "id": "storage-instance-store",
+      "topic": "storage",
+      "type": "choice",
+      "prompt": "What should happen to important data kept only on EC2 instance store?",
+      "options": [
+        "Assume it survives any host replacement",
+        "Treat it as a cross-Region backup by default",
+        "Assume it is retained indefinitely after termination",
+        "Move/persist it elsewhere because stop/termination or host failure can lose it"
+      ],
+      "correct": 3,
+      "explanation": "Instance store is temporary host-local block storage, suitable for scratch data or caches.",
+      "anchor": "EC2 instance store",
+      "sourceSection": 7
+    },
+    {
+      "id": "storage-ebs-az",
+      "topic": "storage",
+      "type": "choice",
+      "prompt": "Which statement about a normal EBS volume is correct?",
+      "options": [
+        "It is AZ-scoped and replicated within that AZ",
+        "It automatically spans all Regions",
+        "It is the same API as an S3 bucket",
+        "It can only contain temporary data"
+      ],
+      "correct": 0,
+      "explanation": "EBS replication is within an AZ; snapshots and other designs support recovery beyond that volume.",
+      "anchor": "replicated within one AZ",
+      "sourceSection": 7
+    },
+    {
+      "id": "storage-snapshot",
+      "topic": "storage",
+      "type": "choice",
+      "prompt": "What is an EBS snapshot used for?",
+      "options": [
+        "A replacement for all IAM permissions",
+        "A copy of a load balancer routing rule only",
+        "A point-in-time backup from which a volume can be created",
+        "A permanent increase in the CPU frequency"
+      ],
+      "correct": 2,
+      "explanation": "Snapshots capture volume state and can be used to create new volumes.",
+      "anchor": "Snapshots",
+      "sourceSection": 7
+    },
+    {
+      "id": "storage-ebs-termination",
+      "topic": "storage",
+      "type": "choice",
+      "prompt": "Will every EBS volume definitely survive EC2 instance termination?",
+      "options": [
+        "Only if the instance has a public IP",
+        "No; behaviour depends on DeleteOnTermination",
+        "Yes; termination can never delete an EBS volume",
+        "No; every EBS volume is always deleted immediately"
+      ],
+      "correct": 1,
+      "explanation": "Persistence differs from termination settings: a volume can outlive an instance when configured to remain.",
+      "anchor": "DeleteOnTermination",
+      "sourceSection": 7
+    },
+    {
+      "id": "storage-iops",
+      "topic": "storage",
+      "type": "choice",
+      "prompt": "Which metric counts storage operations completed per second?",
+      "options": [
+        "Throughput in bytes/second",
+        "TTL",
+        "RPO",
+        "IOPS"
+      ],
+      "correct": 3,
+      "explanation": "IOPS counts operations; throughput counts bytes transferred and latency measures operation delay.",
+      "anchor": "IOPS",
+      "sourceSection": 7
+    },
+    {
+      "id": "storage-hdd",
+      "topic": "storage",
+      "type": "choice",
+      "prompt": "A large sequential bulk-processing workload needs throughput rather than high random IOPS. Which EBS category fits?",
+      "options": [
+        "An HDD volume for an OS boot disk",
+        "An SNS subscription",
+        "Throughput-optimised HDD",
+        "Provisioned-IOPS SSD as the only possible category"
+      ],
+      "correct": 2,
+      "explanation": "Throughput HDD targets large sequential workloads; HDD volumes cannot serve as boot volumes.",
+      "anchor": "throughput HDD",
+      "sourceSection": 7
+    },
+    {
+      "id": "storage-tiering",
+      "topic": "storage",
+      "type": "choice",
+      "prompt": "Which S3 class automatically moves data between access tiers as usage changes?",
+      "options": [
+        "Intelligent-Tiering",
+        "Standard only",
+        "One Zone-IA only",
+        "An EC2 instance store"
+      ],
+      "correct": 0,
+      "explanation": "Intelligent-Tiering adapts storage placement to access patterns.",
+      "anchor": "Intelligent-Tiering",
+      "sourceSection": 7
+    },
+    {
+      "id": "storage-onezone",
+      "topic": "storage",
+      "type": "choice",
+      "prompt": "Which object is the best fit for S3 One Zone-IA?",
+      "options": [
+        "An infrequently read copy that can be recreated elsewhere",
+        "The only irreplaceable copy requiring AZ-failure resilience",
+        "An EC2 operating-system boot disk",
+        "A queue message needing FIFO ordering"
+      ],
+      "correct": 0,
+      "explanation": "One Zone-IA stores data in one AZ, so recreatable data is a suitable use case.",
+      "anchor": "One Zone-IA",
+      "sourceSection": 7
+    },
+    {
+      "id": "storage-glacier-instant",
+      "topic": "storage",
+      "type": "choice",
+      "prompt": "Which statement about the Glacier storage classes is correct?",
+      "options": [
+        "Glacier is a queue service",
+        "Glacier Instant Retrieval provides millisecond access; other classes can require restore waits",
+        "Every Glacier class takes hours for every retrieval",
+        "All Glacier data must be mounted as an EBS volume"
+      ],
+      "correct": 1,
+      "explanation": "Retrieval behaviour differs by class; do not generalise restore delays to Glacier Instant Retrieval.",
+      "anchor": "Glacier Instant Retrieval",
+      "sourceSection": 7
+    },
+    {
+      "id": "storage-version-lifecycle",
+      "topic": "storage",
+      "type": "choice",
+      "prompt": "Which feature keeps previous object versions rather than merely scheduling transitions or expiry?",
+      "options": [
+        "An S3 lifecycle rule alone",
+        "An ALB health check",
+        "A DynamoDB sort key",
+        "S3 versioning"
+      ],
+      "correct": 3,
+      "explanation": "Versioning preserves object versions; lifecycle rules manage transitions and expiration.",
+      "anchor": "versioning preserves",
+      "sourceSection": 7
+    },
+    {
+      "id": "storage-cors",
+      "topic": "storage",
+      "type": "choice",
+      "prompt": "A browser request passes the bucket’s CORS check. Does this by itself grant permission to read a private object?",
+      "options": [
+        "Yes; CORS replaces all object authorisation",
+        "Yes; every cross-origin request becomes public",
+        "Only when the object is a large file",
+        "No; IAM/bucket permissions still apply"
+      ],
+      "correct": 3,
+      "explanation": "CORS governs browser cross-origin access; it does not grant S3 authorisation.",
+      "anchor": "CORS",
+      "sourceSection": 7
+    },
+    {
+      "id": "storage-acceleration",
+      "topic": "storage",
+      "type": "choice",
+      "prompt": "How does S3 Transfer Acceleration differ from CloudFront?",
+      "options": [
+        "It accelerates transfers to S3 through edge infrastructure; CloudFront caches content for viewers",
+        "It caches all website content inside the guest OS",
+        "It is the same distribution under a different name",
+        "It automatically changes EBS into object storage"
+      ],
+      "correct": 0,
+      "explanation": "The former improves S3 transfer paths; the latter delivers cached content to end users.",
+      "anchor": "Transfer Acceleration",
+      "sourceSection": 7
+    },
+    {
+      "id": "storage-compare-storage",
+      "topic": "storage",
+      "type": "short",
+      "prompt": "Compare S3, EBS and EFS and give one suitable workload for each.",
+      "model": "S3 stores API-accessed objects, such as web assets or backups. EBS provides persistent block devices attached to EC2, such as OS or database disks. EFS is a shared NFS filesystem for concurrent access by multiple Linux instances.",
+      "criteria": [
+        "S3: objects/API; valid object-storage example.",
+        "EBS: attached persistent blocks; valid OS/database-disk example.",
+        "EFS: shared network files/NFS; multiple-client example."
+      ],
+      "anchor": "Storage/access model",
+      "sourceSection": 7
+    },
+    {
+      "id": "storage-s3-protection",
+      "topic": "storage",
+      "type": "short",
+      "prompt": "Explain how S3 versioning and lifecycle rules serve different purposes, and why access control still matters.",
+      "model": "Versioning keeps previous versions and ordinary deletes can create delete markers. Lifecycle rules transition objects between classes or expire them under policy. Neither feature authorises access: restrict IAM/bucket permissions and use suitable time-limited access where needed.",
+      "criteria": [
+        "Versioning retains prior versions and supports recovering earlier object states.",
+        "Lifecycle controls transitions/expiry and has cost/retention consequences.",
+        "IAM/bucket policies still govern access; CORS is not authorisation."
+      ],
+      "anchor": "S3 features",
+      "sourceSection": 7
+    },
+    {
+      "id": "storage-performance-metrics",
+      "topic": "storage",
+      "type": "short",
+      "prompt": "Distinguish IOPS, throughput and latency, with a workload example showing why the distinction matters.",
+      "model": "IOPS counts operations per second; throughput counts bytes per second; latency measures each operation’s delay. Random small database operations may need high IOPS and low latency, while sequential bulk files emphasise throughput. Choose storage by access pattern rather than capacity alone.",
+      "criteria": [
+        "Correct IOPS definition.",
+        "Correct throughput and latency definitions.",
+        "A coherent contrast between random small operations and sequential bulk transfer."
+      ],
+      "anchor": "IOPS",
+      "sourceSection": 7
+    },
+    {
+      "id": "databases-rds",
+      "topic": "databases",
+      "type": "choice",
+      "prompt": "A workload relies on SQL joins and relational transactions. Which service is the conventional managed starting point?",
+      "options": [
+        "Amazon EFS",
+        "Amazon CloudFront",
+        "Amazon RDS",
+        "Amazon SQS"
+      ],
+      "correct": 2,
+      "explanation": "RDS manages relational database engines; the other options provide queues, files or content delivery.",
+      "anchor": "RDS",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-dynamodb",
+      "topic": "databases",
+      "type": "choice",
+      "prompt": "Which service best fits key-value/document access with a well-designed partition key?",
+      "options": [
+        "EBS snapshots",
+        "DynamoDB",
+        "Route 53",
+        "CloudFormation"
+      ],
+      "correct": 1,
+      "explanation": "DynamoDB is a managed key-value/document database designed around key-based access patterns.",
+      "anchor": "DynamoDB",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-redshift",
+      "topic": "databases",
+      "type": "choice",
+      "prompt": "A team needs a data warehouse for large analytical SQL queries. Which service fits?",
+      "options": [
+        "RDS Proxy",
+        "CloudFront",
+        "Redshift",
+        "SQS FIFO"
+      ],
+      "correct": 2,
+      "explanation": "Redshift is a data warehouse aimed at analytical SQL and parallel processing.",
+      "anchor": "Redshift",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-cache",
+      "topic": "databases",
+      "type": "choice",
+      "prompt": "Which service can cache frequent database results in memory to reduce database load?",
+      "options": [
+        "CloudTrail",
+        "AWS Config",
+        "S3 Glacier Deep Archive",
+        "ElastiCache"
+      ],
+      "correct": 3,
+      "explanation": "An in-memory cache reduces repeated database work and latency.",
+      "anchor": "ElastiCache",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-graph",
+      "topic": "databases",
+      "type": "choice",
+      "prompt": "A workload primarily follows relationships in a graph for recommendations. Which service is purpose-built for that model?",
+      "options": [
+        "SQS",
+        "Neptune",
+        "Keyspaces",
+        "EBS"
+      ],
+      "correct": 1,
+      "explanation": "Neptune handles graph relationships; Keyspaces is a wide-column service.",
+      "anchor": "Neptune",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-purpose-built",
+      "topic": "databases",
+      "type": "choice",
+      "prompt": "Which pairing is correct?",
+      "options": [
+        "DocumentDB: document workloads; Keyspaces: Cassandra-compatible wide columns",
+        "DocumentDB: DNS; Keyspaces: object archives",
+        "DocumentDB: load balancing; Keyspaces: function invocation",
+        "DocumentDB: block storage; Keyspaces: guest memory paging"
+      ],
+      "correct": 0,
+      "explanation": "The database’s data model and query pattern should match the application.",
+      "anchor": "DocumentDB",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-multi-az",
+      "topic": "databases",
+      "type": "choice",
+      "prompt": "For the single-standby RDS deployment shown in the lectures, what is the standby’s purpose?",
+      "options": [
+        "Synchronous replication and automatic failover",
+        "Serving normal application reads to increase throughput",
+        "Providing the application’s HTTP cache",
+        "Replacing all independent backups"
+      ],
+      "correct": 0,
+      "explanation": "The single standby is for availability and does not serve read traffic. Other Multi-AZ cluster designs differ.",
+      "anchor": "single-standby",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-read-replica",
+      "topic": "databases",
+      "type": "choice",
+      "prompt": "Which description matches an RDS read replica?",
+      "options": [
+        "A file-only EFS mount target",
+        "A synchronous standby that cannot serve reads",
+        "Asynchronous copy used to offload reads, potentially with lag",
+        "A guarantee that every read sees the newest primary write immediately"
+      ],
+      "correct": 2,
+      "explanation": "Read replicas support read scaling and can lag behind the source.",
+      "anchor": "Read replica",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-proxy",
+      "topic": "databases",
+      "type": "choice",
+      "prompt": "A burst of Lambda functions opens many database connections. Which service can pool/reuse them?",
+      "options": [
+        "An SQS dead-letter queue",
+        "RDS Proxy",
+        "Route 53 geolocation",
+        "S3 Transfer Acceleration"
+      ],
+      "correct": 1,
+      "explanation": "RDS Proxy reduces pressure from excessive connections; it does not create read-replica capacity.",
+      "anchor": "RDS Proxy",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-pitr",
+      "topic": "databases",
+      "type": "choice",
+      "prompt": "Which RDS capability uses automated backups and transaction logs to recover within a retention window?",
+      "options": [
+        "Point-in-time recovery",
+        "A sticky session",
+        "A Kubernetes Deployment",
+        "S3 CORS"
+      ],
+      "correct": 0,
+      "explanation": "Automated backups plus transaction logs allow recovery to supported points in the retention window.",
+      "anchor": "point-in-time recovery",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-manual-snapshot",
+      "topic": "databases",
+      "type": "choice",
+      "prompt": "How long do manual RDS snapshots remain under the notes’ description?",
+      "options": [
+        "Until they are deleted",
+        "Only until the next successful SELECT",
+        "Only for the current HTTP session",
+        "They are never retained after creation"
+      ],
+      "correct": 0,
+      "explanation": "Manual snapshots are deliberately retained recovery points, distinct from the automated retention window.",
+      "anchor": "Manual snapshots",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-sharding",
+      "topic": "databases",
+      "type": "choice",
+      "prompt": "Splitting records among several databases to distribute storage and write load is called what?",
+      "options": [
+        "Vertical scaling",
+        "Connection draining",
+        "Cache validation",
+        "Sharding"
+      ],
+      "correct": 3,
+      "explanation": "Sharding partitions data; read replicas primarily distribute read work.",
+      "anchor": "sharding",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-aurora",
+      "topic": "databases",
+      "type": "choice",
+      "prompt": "How is Aurora storage described in the lecture architecture?",
+      "options": [
+        "A browser cache used as the primary database",
+        "A shared cluster volume with six copies across three AZs",
+        "One instance-store disk with no replication",
+        "A separate SQS queue for every table"
+      ],
+      "correct": 1,
+      "explanation": "Aurora separates compute from resilient distributed storage in the lecture design.",
+      "anchor": "six copies",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-query-scan",
+      "topic": "databases",
+      "type": "choice",
+      "prompt": "Which DynamoDB operation uses a partition-key value and can add a sort-key condition?",
+      "options": [
+        "Scan",
+        "An S3 multipart upload",
+        "A CloudFormation stack deletion",
+        "Query"
+      ],
+      "correct": 3,
+      "explanation": "Query targets key-based access; Scan examines all items in the table or index.",
+      "anchor": "Query",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-hot-key",
+      "topic": "databases",
+      "type": "choice",
+      "prompt": "A DynamoDB table uses one extremely popular partition-key value. What issue can this create?",
+      "options": [
+        "A guaranteed improvement in every query",
+        "A conversion into a relational table",
+        "A hot partition and uneven load",
+        "Automatic unlimited write throughput for that key"
+      ],
+      "correct": 2,
+      "explanation": "Evenly distributed, high-cardinality keys help spread load; adaptive capacity has limits.",
+      "anchor": "hot partitions",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-replication-comparison",
+      "topic": "databases",
+      "type": "short",
+      "prompt": "Compare a single-standby RDS Multi-AZ deployment with an RDS read replica.",
+      "model": "The single-standby Multi-AZ design synchronously replicates to another AZ for automatic failover; its standby does not serve application reads. A read replica uses asynchronous replication, serves reads and can lag. Choose HA or read scaling according to the requirement; neither replaces independent backups.",
+      "criteria": [
+        "Single standby: synchronous replication and HA/automatic failover.",
+        "Single standby does not serve application reads; read replica does.",
+        "Read replica: asynchronous, possible lag, read-scaling purpose."
+      ],
+      "anchor": "RDS feature",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-dynamo-keys",
+      "topic": "databases",
+      "type": "short",
+      "prompt": "Explain a DynamoDB composite key and why key choice affects scalability.",
+      "model": "A composite primary key contains a partition key and sort key. Several items can share a partition-key value if their sort keys differ. A high-cardinality key with evenly distributed access spreads load; a small set of popular values can create hot partitions. Query is designed around the partition key and optional sort-key conditions.",
+      "criteria": [
+        "Composite key contains partition and sort keys; uniqueness uses the pair.",
+        "Explains Query’s key-based access or several items sharing a partition key.",
+        "Explains balanced distribution versus hot partitions."
+      ],
+      "anchor": "DynamoDB vocabulary",
+      "sourceSection": 8
+    },
+    {
+      "id": "databases-scaling-options",
+      "topic": "databases",
+      "type": "short",
+      "prompt": "A database has heavy reads, too many client connections and growing writes. Match each problem to a possible technique.",
+      "model": "Read replicas can offload suitable reads, accepting replication lag. RDS Proxy can pool client connections. Sharding can spread write/storage load across databases, though it complicates design; vertical scaling is another capacity option with limits.",
+      "criteria": [
+        "Read replicas for read scaling, with possible lag.",
+        "Connection pooling/RDS Proxy for excessive connections.",
+        "Sharding for distributed write/storage load or a justified vertical-capacity alternative."
+      ],
+      "anchor": "Scaling:",
+      "sourceSection": 8
+    },
+    {
+      "id": "containers-kernels",
+      "topic": "containers",
+      "type": "choice",
+      "prompt": "What distinguishes containers from ordinary virtual machines?",
+      "options": [
+        "VMs always share the same application filesystem",
+        "Containers share the host kernel; VMs include separate guest kernels",
+        "Each container always boots a complete guest OS kernel",
+        "Containers do not run processes"
+      ],
+      "correct": 1,
+      "explanation": "Containers isolate processes using the host kernel; VMs virtualise hardware for guests.",
+      "anchor": "sharing the host kernel",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-image",
+      "topic": "containers",
+      "type": "choice",
+      "prompt": "Which Docker pairing is correct?",
+      "options": [
+        "Dockerfile: running process; image: host physical NIC",
+        "Registry: one application thread; container: a source-code comment",
+        "Image: packaged template; container: running/created instance of an image",
+        "Image: control plane; container: DNS record"
+      ],
+      "correct": 2,
+      "explanation": "A Dockerfile builds an image; a registry stores images; containers instantiate them.",
+      "anchor": "Dockerfile",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-orchestration",
+      "topic": "containers",
+      "type": "choice",
+      "prompt": "What problem does container orchestration address?",
+      "options": [
+        "Scheduling, scaling and maintaining workloads across a cluster",
+        "Writing every application’s business logic",
+        "Eliminating the need for any monitoring",
+        "Replacing every host kernel with a web browser"
+      ],
+      "correct": 0,
+      "explanation": "Orchestration manages workload placement, desired state, discovery, updates and recovery.",
+      "anchor": "Orchestration",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-pod",
+      "topic": "containers",
+      "type": "choice",
+      "prompt": "What is a Kubernetes Pod?",
+      "options": [
+        "Always exactly one physical server",
+        "A copy of the Kubernetes source repository",
+        "The smallest schedulable unit, with one or more colocated containers",
+        "A complete geographic AWS Region"
+      ],
+      "correct": 2,
+      "explanation": "A Pod groups containers sharing a network identity and potentially volumes.",
+      "anchor": "Pod:",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-api-server",
+      "topic": "containers",
+      "type": "choice",
+      "prompt": "Where do kubectl requests normally enter the Kubernetes control plane?",
+      "options": [
+        "A workload’s arbitrary application port",
+        "An S3 bucket",
+        "Every container’s stdin directly",
+        "API server"
+      ],
+      "correct": 3,
+      "explanation": "The API server is the interface for validated cluster-state operations.",
+      "anchor": "API server",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-etcd",
+      "topic": "containers",
+      "type": "choice",
+      "prompt": "Which component holds Kubernetes cluster configuration/state?",
+      "options": [
+        "CloudFront",
+        "etcd",
+        "Grafana",
+        "A Dockerfile"
+      ],
+      "correct": 1,
+      "explanation": "etcd is the distributed key-value store used for cluster state.",
+      "anchor": "etcd",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-scheduler",
+      "topic": "containers",
+      "type": "choice",
+      "prompt": "Which component chooses a suitable node for an unscheduled Pod?",
+      "options": [
+        "Ingress resource",
+        "Prometheus dashboard",
+        "Scheduler",
+        "Kubelet on an arbitrary application container"
+      ],
+      "correct": 2,
+      "explanation": "The scheduler considers resources and placement constraints; the kubelet runs assigned workloads.",
+      "anchor": "Scheduler",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-kubelet",
+      "topic": "containers",
+      "type": "choice",
+      "prompt": "After a Pod is assigned to a node, which agent asks the runtime to start its containers?",
+      "options": [
+        "The end user’s browser",
+        "Kubelet",
+        "CloudFormation",
+        "The SNS topic"
+      ],
+      "correct": 1,
+      "explanation": "The kubelet observes assigned Pods, uses the runtime and reports status.",
+      "anchor": "Kubelet",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-replicas",
+      "topic": "containers",
+      "type": "choice",
+      "prompt": "A Deployment requests three replicas of a Pod template with two containers. What is the intended result?",
+      "options": [
+        "Two Pods, each with one container",
+        "Three control planes",
+        "Three Pods, each with two containers",
+        "One Pod with three containers total"
+      ],
+      "correct": 2,
+      "explanation": "Replica count describes Pod copies, not the number of containers inside one Pod.",
+      "anchor": "Replicas are copies",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-deployment",
+      "topic": "containers",
+      "type": "choice",
+      "prompt": "Which resource manages ReplicaSets for rolling updates and rollback?",
+      "options": [
+        "Deployment",
+        "A single bare Pod",
+        "ClusterIP alone",
+        "A Dockerfile"
+      ],
+      "correct": 0,
+      "explanation": "Deployments manage the desired workload version and ReplicaSets over time.",
+      "anchor": "Deployment",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-hpa",
+      "topic": "containers",
+      "type": "choice",
+      "prompt": "What does a Horizontal Pod Autoscaler adjust?",
+      "options": [
+        "Desired replica count based on metrics",
+        "The number of containers specified inside every Pod",
+        "The physical number of AWS Regions",
+        "The syntax of the Dockerfile"
+      ],
+      "correct": 0,
+      "explanation": "HPA changes replica demand; a ReplicaSet maintains its configured desired count.",
+      "anchor": "HPA",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-service",
+      "topic": "containers",
+      "type": "choice",
+      "prompt": "Pods are replaced and their IPs change. What provides stable access to matching Pods?",
+      "options": [
+        "A Kubernetes Service using labels/selectors",
+        "A hardcoded list of Pod IPs in every client",
+        "The image’s build history",
+        "A Pod’s local temporary file"
+      ],
+      "correct": 0,
+      "explanation": "A Service supplies a stable access point while selected endpoints change.",
+      "anchor": "Service:",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-service-types",
+      "topic": "containers",
+      "type": "choice",
+      "prompt": "Which pairing is correct?",
+      "options": [
+        "ClusterIP: exclusively public internet access",
+        "NodePort: a database replication mode",
+        "ClusterIP: internal access; NodePort: port on reachable nodes; LoadBalancer: external LB integration",
+        "Ingress: a fourth Service type requiring no controller"
+      ],
+      "correct": 2,
+      "explanation": "Ingress is a separate HTTP routing resource; it is not one of these Service types.",
+      "anchor": "ClusterIP",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-ingress",
+      "topic": "containers",
+      "type": "choice",
+      "prompt": "A manifest defines Ingress host/path rules but traffic routing never appears. What may be missing?",
+      "options": [
+        "An S3 lifecycle policy",
+        "A different language for the application",
+        "An Ingress controller to implement the rules",
+        "An extra container in every Pod by definition"
+      ],
+      "correct": 2,
+      "explanation": "An Ingress resource expresses rules; a controller implements them.",
+      "anchor": "Ingress controller",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-probes",
+      "topic": "containers",
+      "type": "choice",
+      "prompt": "Which distinction between readiness and liveness is correct?",
+      "options": [
+        "Liveness assigns the Pod to a new Region",
+        "Both simply increase the desired replica count",
+        "Readiness controls traffic eligibility; liveness can trigger a container restart",
+        "Readiness always deletes the entire cluster"
+      ],
+      "correct": 2,
+      "explanation": "A live process may not be ready to serve traffic; the probes have different jobs.",
+      "anchor": "Readiness",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-pod-sequence",
+      "topic": "containers",
+      "type": "short",
+      "prompt": "Walk through how Kubernetes creates a Pod after kubectl submits a manifest.",
+      "model": "kubectl sends the request to the API server, which validates and records state in etcd. The scheduler selects and binds a suitable node through the API. The node’s kubelet sees the assignment, asks the container runtime to start the containers and reports status; created does not yet mean ready.",
+      "criteria": [
+        "API server receives/validates the manifest and state is persisted in etcd.",
+        "Scheduler selects/binds a node based on resources/constraints.",
+        "Kubelet asks runtime to start containers and reports status."
+      ],
+      "anchor": "Pod creation sequence",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-pod-recovery",
+      "topic": "containers",
+      "type": "short",
+      "prompt": "Why is restartPolicy: Always alone insufficient to make a bare Pod survive a lost node? Explain what a Deployment adds.",
+      "model": "restartPolicy controls container restarts within the Pod. If the whole node/Pod is lost, a controller is needed to create replacement Pods. A Deployment manages ReplicaSets to reconcile the desired number/version of Pods and supports rolling updates.",
+      "criteria": [
+        "Distinguishes restarting a container from replacing a lost Pod.",
+        "Identifies node loss as a case a bare Pod cannot solve with restartPolicy alone.",
+        "Deployment/ReplicaSet reconciles desired Pods and creates replacements."
+      ],
+      "anchor": "RestartPolicy",
+      "sourceSection": 9
+    },
+    {
+      "id": "containers-networking",
+      "topic": "containers",
+      "type": "short",
+      "prompt": "Distinguish a Pod, a Service and an Ingress, and explain how a web request can reach an application.",
+      "model": "A Pod runs the application containers. A Service gives stable network access to selected Pods despite IP changes. An Ingress resource specifies HTTP host/path routing implemented by an Ingress controller, which directs requests to the appropriate Service and its Pod endpoints.",
+      "criteria": [
+        "Pod runs one or more colocated containers.",
+        "Service provides stable access to Pods selected by labels.",
+        "Ingress plus controller implements HTTP routing to Services/Pods."
+      ],
+      "anchor": "Service:",
+      "sourceSection": 9
+    },
+    {
+      "id": "serverless-definition",
+      "topic": "serverless",
+      "type": "choice",
+      "prompt": "What does “serverless” mean?",
+      "options": [
+        "The provider manages server provisioning/capacity while customers manage application concerns",
+        "No physical servers execute the code",
+        "Customers cannot configure permissions",
+        "All application work is free"
+      ],
+      "correct": 0,
+      "explanation": "Servers remain; the management boundary changes. Code, data, access and monitoring remain important.",
+      "anchor": "Servers still exist",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-handler",
+      "topic": "serverless",
+      "type": "choice",
+      "prompt": "In Lambda, what is the handler?",
+      "options": [
+        "The database replication window",
+        "The S3 bucket’s physical disk",
+        "The HTTP caching lifetime",
+        "The function entry point"
+      ],
+      "correct": 3,
+      "explanation": "The handler is the entry function invoked to process an event.",
+      "anchor": "handler",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-event-context",
+      "topic": "serverless",
+      "type": "choice",
+      "prompt": "Which description is correct?",
+      "options": [
+        "Event and context are both compulsory database tables",
+        "Event contains input data; context provides runtime/request information",
+        "Event is always a physical server; context is always an S3 bucket",
+        "Context is the deployment ZIP; event is a security group"
+      ],
+      "correct": 1,
+      "explanation": "The event carries invocation data and context describes execution/request metadata.",
+      "anchor": "context",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-sync",
+      "topic": "serverless",
+      "type": "choice",
+      "prompt": "Which is a typical synchronous Lambda invocation?",
+      "options": [
+        "API Gateway invokes a function and waits for its result",
+        "An S3 notification is accepted for later execution",
+        "An SNS event is queued for later execution",
+        "An SQS event source mapping is a direct client waiting for an HTTP reply"
+      ],
+      "correct": 0,
+      "explanation": "Synchronous callers wait for a response; asynchronous and polled sources have different semantics.",
+      "anchor": "Synchronous",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-async",
+      "topic": "serverless",
+      "type": "choice",
+      "prompt": "Which is a typical asynchronous Lambda event source in the notes?",
+      "options": [
+        "A function URL client waiting for its response",
+        "A direct synchronous Invoke call",
+        "An RDS read replica",
+        "S3 event notification"
+      ],
+      "correct": 3,
+      "explanation": "S3 event notifications can invoke Lambda asynchronously; handling and retry behaviour depend on invocation style.",
+      "anchor": "Asynchronous",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-polling",
+      "topic": "serverless",
+      "type": "choice",
+      "prompt": "How does Lambda normally consume SQS records?",
+      "options": [
+        "An event source mapping polls the queue and invokes the function with records",
+        "SQS always opens a browser session into the function",
+        "The function must be an EC2 host running the SQS broker",
+        "CloudFront copies the queue into an edge cache"
+      ],
+      "correct": 0,
+      "explanation": "Event source mappings poll supported queues/streams and pass batches to function code.",
+      "anchor": "Event source mapping",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-execution-role",
+      "topic": "serverless",
+      "type": "choice",
+      "prompt": "A Lambda function must write items to DynamoDB. Which permission mechanism is central?",
+      "options": [
+        "A Kubernetes readiness probe",
+        "Its caller’s browser CORS setting alone",
+        "Its IAM execution role",
+        "Its CloudFront cache TTL"
+      ],
+      "correct": 2,
+      "explanation": "The execution role determines what the function can access while executing.",
+      "anchor": "execution role",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-invoke-permission",
+      "topic": "serverless",
+      "type": "choice",
+      "prompt": "Which question is answered by a Lambda invocation permission?",
+      "options": [
+        "Which table the function may write after it starts?",
+        "How many sort keys are stored in DynamoDB?",
+        "What guest OS image is installed on every server?",
+        "Who may call the function?"
+      ],
+      "correct": 3,
+      "explanation": "Invocation access is separate from permissions granted to code by its execution role.",
+      "anchor": "Who can invoke Lambda",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-trust",
+      "topic": "serverless",
+      "type": "choice",
+      "prompt": "Why does a Lambda execution role have a trust policy permitting Lambda?",
+      "options": [
+        "It stores all application source code",
+        "It disables the need for resource permissions",
+        "It makes every function publicly invokable",
+        "It allows the Lambda service to assume the role"
+      ],
+      "correct": 3,
+      "explanation": "The trust relationship allows role assumption; attached permissions govern allowed actions.",
+      "anchor": "trust policy",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-durable-state",
+      "topic": "serverless",
+      "type": "choice",
+      "prompt": "Where should durable application state be stored for a Lambda-based application?",
+      "options": [
+        "An external durable service such as DynamoDB or S3",
+        "Only in a local variable from the previous invocation",
+        "Only in the memory of one execution environment",
+        "Only in a browser’s developer console"
+      ],
+      "correct": 0,
+      "explanation": "Execution environments can be replaced; durable state should not depend on reusing one.",
+      "anchor": "Store durable state externally",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-api-gateway",
+      "topic": "serverless",
+      "type": "choice",
+      "prompt": "Which service acts as a managed API front door with routing, access controls and throttling?",
+      "options": [
+        "API Gateway",
+        "EFS",
+        "RDS read replica",
+        "etcd"
+      ],
+      "correct": 0,
+      "explanation": "API Gateway exposes and controls access to APIs and integrates with backends such as Lambda.",
+      "anchor": "API Gateway",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-cognito",
+      "topic": "serverless",
+      "type": "choice",
+      "prompt": "Which service is intended for application-user authentication/identity?",
+      "options": [
+        "CloudFormation",
+        "EBS",
+        "Cognito",
+        "S3 Glacier"
+      ],
+      "correct": 2,
+      "explanation": "Cognito manages application identity concerns; it is not a storage or provisioning service.",
+      "anchor": "Cognito",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-workflow",
+      "topic": "serverless",
+      "type": "choice",
+      "prompt": "A process needs coordinated steps, branching and state transitions. Which service is designed for this?",
+      "options": [
+        "A plain DNS A record",
+        "An EFS mount target",
+        "Step Functions",
+        "An EBS snapshot"
+      ],
+      "correct": 2,
+      "explanation": "Step Functions coordinates multi-step workflows rather than merely invoking one handler.",
+      "anchor": "Step Functions",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-sam",
+      "topic": "serverless",
+      "type": "choice",
+      "prompt": "What is AWS SAM in relation to CloudFormation?",
+      "options": [
+        "A serverless-focused extension with concise definitions and supporting CLI tools",
+        "A replacement physical hypervisor",
+        "An HTTP cache-control directive",
+        "A type of RDS standby"
+      ],
+      "correct": 0,
+      "explanation": "SAM simplifies serverless resource definitions and build/test/deploy workflows on CloudFormation.",
+      "anchor": "AWS SAM",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-fargate",
+      "topic": "serverless",
+      "type": "choice",
+      "prompt": "What work does ECS on Fargate remove compared with self-managed EC2 container capacity?",
+      "options": [
+        "Writing application code and configuring all access controls",
+        "Choosing container images",
+        "Monitoring the application’s behaviour",
+        "Provisioning and managing the underlying EC2 hosts"
+      ],
+      "correct": 3,
+      "explanation": "Fargate manages host capacity; customers still define tasks, images, permissions and application behaviour.",
+      "anchor": "Fargate",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-lambda-permissions",
+      "topic": "serverless",
+      "type": "short",
+      "prompt": "Explain the two distinct permission questions in a Lambda application and give an example.",
+      "model": "Invocation permissions decide who or which service can invoke the function. The execution role governs what the code can do once running, such as writing to DynamoDB or CloudWatch Logs. The role’s trust policy allows Lambda to assume it; permissions should be least privilege.",
+      "criteria": [
+        "Who may invoke is separate from what execution may access.",
+        "Execution role example such as DynamoDB write or CloudWatch Logs.",
+        "Trust/assume-role relationship or least-privilege explanation."
+      ],
+      "anchor": "Two permissions questions",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-three-tier",
+      "topic": "serverless",
+      "type": "short",
+      "prompt": "Describe a three-tier serverless web application and one important retry/state design consideration.",
+      "model": "CloudFront and S3 can serve the frontend. API Gateway invokes Lambda for business logic, and DynamoDB stores application data. Cognito can handle users. Store durable state externally and design idempotent handlers because events/operations may be retried.",
+      "criteria": [
+        "Frontend served using S3/CloudFront.",
+        "API Gateway and Lambda for API/business logic; DynamoDB for data.",
+        "Explains external state or idempotency/retry handling."
+      ],
+      "anchor": "Three-tier serverless example",
+      "sourceSection": 10
+    },
+    {
+      "id": "serverless-ecs-comparison",
+      "topic": "serverless",
+      "type": "short",
+      "prompt": "Compare ECS using self-managed EC2 capacity with ECS Fargate, including scaling responsibility.",
+      "model": "ECS orchestrates tasks in both cases. With self-managed EC2 you select and manage host capacity and scale hosts as well as tasks. Fargate provisions underlying capacity for the tasks, reducing host administration; you still configure tasks, networking, permissions and application scaling.",
+      "criteria": [
+        "ECS orchestrates tasks in both arrangements.",
+        "EC2 requires host management and enough host capacity for task scaling.",
+        "Fargate manages underlying hosts; application/task configuration responsibilities remain."
+      ],
+      "anchor": "Lab connection",
+      "sourceSection": 10
+    },
+    {
+      "id": "cdn-benefit",
+      "topic": "cdn",
+      "type": "choice",
+      "prompt": "What is the main benefit of serving a cached object from a nearby CDN edge?",
+      "options": [
+        "Elimination of every networking failure",
+        "Lower user latency and less origin work",
+        "A guarantee that the origin never needs updates",
+        "Automatic conversion of all HTTP responses into databases"
+      ],
+      "correct": 1,
+      "explanation": "Caching near viewers avoids repeated long-distance origin requests.",
+      "anchor": "CDN:",
+      "sourceSection": 11
+    },
+    {
+      "id": "cdn-forward-reverse",
+      "topic": "cdn",
+      "type": "choice",
+      "prompt": "Which distinction is correct?",
+      "options": [
+        "Forward proxy represents clients; reverse proxy represents servers",
+        "Forward proxy is always an S3 bucket; reverse proxy is always a guest kernel",
+        "Both always run inside the user’s browser",
+        "Reverse proxies cannot cache or load balance"
+      ],
+      "correct": 0,
+      "explanation": "Reverse proxies sit in front of servers and can cache, balance traffic or terminate TLS.",
+      "anchor": "Forward proxy",
+      "sourceSection": 11
+    },
+    {
+      "id": "cdn-anycast",
+      "topic": "cdn",
+      "type": "choice",
+      "prompt": "How does anycast route traffic?",
+      "options": [
+        "Each browser must manually choose a unique physical data-centre address",
+        "Every request is broadcast to every server and all responses are combined",
+        "A DNS record must change for each individual packet",
+        "The same IP is advertised from multiple locations and network routing selects a location"
+      ],
+      "correct": 3,
+      "explanation": "Anycast uses network routing; network-nearest need not mean geographically closest.",
+      "anchor": "Anycast",
+      "sourceSection": 11
+    },
+    {
+      "id": "cdn-origin",
+      "topic": "cdn",
+      "type": "choice",
+      "prompt": "In a CloudFront distribution, what is an origin?",
+      "options": [
+        "A mandatory EC2 instance in every edge location",
+        "The maximum permitted data-loss window",
+        "The backend source from which content can be fetched",
+        "The viewer’s browser history"
+      ],
+      "correct": 2,
+      "explanation": "An origin can be an S3 bucket or HTTP server that supplies requested content.",
+      "anchor": "CloudFront flow",
+      "sourceSection": 11
+    },
+    {
+      "id": "cdn-miss",
+      "topic": "cdn",
+      "type": "choice",
+      "prompt": "What normally happens on an eligible CloudFront cache miss?",
+      "options": [
+        "The client must upload the missing object",
+        "The request automatically becomes a database write",
+        "Content is fetched from the origin, returned and cached according to policy",
+        "The entire distribution is deleted"
+      ],
+      "correct": 2,
+      "explanation": "A miss requires retrieval; caching behaviour depends on eligibility and cache policy.",
+      "anchor": "On a miss",
+      "sourceSection": 11
+    },
+    {
+      "id": "cdn-preload",
+      "topic": "cdn",
+      "type": "choice",
+      "prompt": "Does creating a CloudFront distribution automatically preload every object into every edge cache?",
+      "options": [
+        "Yes; every possible origin response is generated immediately",
+        "Yes; even private dynamic responses are always preloaded",
+        "Only if the origin contains fewer than three files",
+        "No; distribution configuration is deployed and content is generally fetched on demand"
+      ],
+      "correct": 3,
+      "explanation": "Configuration distribution is not the same thing as populating all cached objects.",
+      "anchor": "does not preload",
+      "sourceSection": 11
+    },
+    {
+      "id": "cdn-no-cache",
+      "topic": "cdn",
+      "type": "choice",
+      "prompt": "What does Cache-Control: no-cache mean?",
+      "options": [
+        "A stored response must be revalidated before reuse",
+        "The response must never be stored anywhere",
+        "The response is always fresh forever",
+        "The browser must stop sending all requests"
+      ],
+      "correct": 0,
+      "explanation": "no-cache permits storage but requires validation; no-store forbids storing the response.",
+      "anchor": "no-cache",
+      "sourceSection": 11
+    },
+    {
+      "id": "cdn-no-store",
+      "topic": "cdn",
+      "type": "choice",
+      "prompt": "Which directive tells a cache not to store a response?",
+      "options": [
+        "no-cache",
+        "max-age=3600",
+        "ETag",
+        "no-store"
+      ],
+      "correct": 3,
+      "explanation": "no-store forbids response storage, unlike no-cache’s revalidation requirement.",
+      "anchor": "no-store",
+      "sourceSection": 11
+    },
+    {
+      "id": "cdn-private",
+      "topic": "cdn",
+      "type": "choice",
+      "prompt": "Which directive permits browser/private caching but forbids shared-cache storage?",
+      "options": [
+        "public",
+        "max-age alone",
+        "If-None-Match",
+        "private"
+      ],
+      "correct": 3,
+      "explanation": "private limits storage to private caches; it is not an authentication mechanism.",
+      "anchor": "private |",
+      "sourceSection": 11
+    },
+    {
+      "id": "cdn-etag",
+      "topic": "cdn",
+      "type": "choice",
+      "prompt": "A cache sends If-None-Match using a saved ETag. The representation has not changed. Which response supports reuse without a new body?",
+      "options": [
+        "A new SQS receipt handle",
+        "304 Not Modified",
+        "200 with the full replacement body by definition",
+        "A mandatory 500 error"
+      ],
+      "correct": 1,
+      "explanation": "Conditional validation can confirm the cached representation is still valid.",
+      "anchor": "304 Not Modified",
+      "sourceSection": 11
+    },
+    {
+      "id": "cdn-ttl",
+      "topic": "cdn",
+      "type": "choice",
+      "prompt": "What is a trade-off of increasing a cache freshness lifetime?",
+      "options": [
+        "Origin processing must increase for every hit",
+        "The cache must forget all objects immediately",
+        "Fewer origin requests, but greater risk of serving stale data",
+        "Every response becomes more current automatically"
+      ],
+      "correct": 2,
+      "explanation": "Longer freshness reduces revalidation/fetches but can delay visibility of changes.",
+      "anchor": "TTL trade-off",
+      "sourceSection": 11
+    },
+    {
+      "id": "cdn-https",
+      "topic": "cdn",
+      "type": "choice",
+      "prompt": "Which statement about HTTPS and caching is accurate?",
+      "options": [
+        "HTTPS prevents all caching everywhere",
+        "Any router can freely read and cache encrypted HTTP bodies",
+        "TLS termination automatically makes all personalised responses shareable",
+        "Browser/CDN caches can cache when they terminate TLS; an opaque intermediary cannot inspect the content"
+      ],
+      "correct": 3,
+      "explanation": "Encryption does not prohibit caching at authorised endpoints that can see the response.",
+      "anchor": "HTTPS is compatible",
+      "sourceSection": 11
+    },
+    {
+      "id": "cdn-edge-events",
+      "topic": "cdn",
+      "type": "choice",
+      "prompt": "Which list contains the four Lambda@Edge request/response event points?",
+      "options": [
+        "Build, compile, link, install",
+        "Producer send, consumer receive, delete, DLQ",
+        "Readiness, liveness, scheduling, scaling",
+        "Viewer request, origin request, origin response, viewer response"
+      ],
+      "correct": 3,
+      "explanation": "Lambda@Edge customises the viewer/origin request-response path.",
+      "anchor": "Lambda@Edge event points",
+      "sourceSection": 11
+    },
+    {
+      "id": "cdn-delay",
+      "topic": "cdn",
+      "type": "choice",
+      "prompt": "A cache has 60% hits at 10 ms and 40% misses at 2 s. What is the mean delay?",
+      "options": [
+        "1.204 seconds",
+        "2.010 seconds",
+        "0.006 seconds",
+        "0.806 seconds"
+      ],
+      "correct": 3,
+      "explanation": "Use consistent units: 0.6 × 0.010 + 0.4 × 2 = 0.806 s. The slide reverses the weights.",
+      "anchor": "0.806",
+      "sourceSection": 11
+    },
+    {
+      "id": "cdn-load",
+      "topic": "cdn",
+      "type": "choice",
+      "prompt": "Requests arrive at 20/s and 60% are cache hits. How many requests/s reach the origin?",
+      "options": [
+        "20",
+        "32",
+        "8",
+        "12"
+      ],
+      "correct": 2,
+      "explanation": "Only misses reach the origin in this simplified model: 20 × 0.4 = 8.",
+      "anchor": "8 requests/s",
+      "sourceSection": 11
+    },
+    {
+      "id": "cdn-sample-edge",
+      "topic": "cdn",
+      "type": "short",
+      "prompt": "What does AWS Lambda@Edge do, and what advantages does it offer?",
+      "model": "Lambda@Edge runs functions at AWS locations close to CloudFront viewers to customise requests or responses, such as redirects or header changes. It can reduce latency and origin processing, scales automatically and removes server-management work for this code.",
+      "criteria": [
+        "Executes code near viewers in the CloudFront request/response flow.",
+        "Gives a relevant use such as redirects, header changes or authentication checks.",
+        "Explains at least two benefits: latency, origin offload, scaling, no server management."
+      ],
+      "anchor": "What does Lambda@Edge",
+      "sourceSection": 1,
+      "sample": true
+    },
+    {
+      "id": "cdn-cache-calculation",
+      "topic": "cdn",
+      "type": "short",
+      "prompt": "Use 20 requests/s, 100 kbit/object, a 1.5 Mbit/s link and a 60% hit rate. Calculate the origin traffic and utilisation after caching; compare with no cache.",
+      "model": "Miss rate is 40%, so origin requests = 20 × 0.4 = 8/s. Origin bandwidth = 8 × 100 kbit = 0.8 Mbit/s; utilisation = 0.8/1.5 = 53.3%. Without caching demand is 2 Mbit/s, or 133% of capacity, so the link is overloaded.",
+      "criteria": [
+        "Miss rate 0.4 and origin rate 8 requests/s.",
+        "Origin bandwidth 0.8 Mbit/s and utilisation about 53.3%.",
+        "Without cache: 2 Mbit/s, about 133%, above link capacity."
+      ],
+      "anchor": "post-cache utilisation",
+      "sourceSection": 11
+    },
+    {
+      "id": "cdn-cache-directives",
+      "topic": "cdn",
+      "type": "short",
+      "prompt": "Explain no-cache, no-store and private, and describe conditional validation.",
+      "model": "no-cache allows storage but requires revalidation before reuse; no-store forbids storing the response; private permits private/browser storage but not shared-cache storage. ETag/If-None-Match or Last-Modified/If-Modified-Since can validate a cached response; 304 means reuse it without a replacement body.",
+      "criteria": [
+        "Distinguishes no-cache revalidation from no-store prohibition.",
+        "Correctly explains private/shared-cache restriction.",
+        "Explains a validator pair and 304 reuse."
+      ],
+      "anchor": "HTTP item",
+      "sourceSection": 11
+    },
+    {
+      "id": "monitoring-metrics",
+      "topic": "monitoring",
+      "type": "choice",
+      "prompt": "CPU utilisation sampled every minute is best classified as what?",
+      "options": [
+        "A Docker image",
+        "A CloudFormation stack",
+        "A metric",
+        "A trace span by definition"
+      ],
+      "correct": 2,
+      "explanation": "Metrics are numerical measurements tracked over time.",
+      "anchor": "Metrics:",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-logs",
+      "topic": "monitoring",
+      "type": "choice",
+      "prompt": "A timestamped stack trace describing an application exception is primarily what?",
+      "options": [
+        "A log event",
+        "A storage lifecycle rule",
+        "An availability objective",
+        "A replica count"
+      ],
+      "correct": 0,
+      "explanation": "Logs capture individual events and diagnostic detail.",
+      "anchor": "Logs",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-traces",
+      "topic": "monitoring",
+      "type": "choice",
+      "prompt": "A request crosses an API, two services and a database. Which signal best shows where its time was spent?",
+      "options": [
+        "One host’s disk-size value",
+        "An unlabelled total instance count",
+        "A static region list",
+        "A distributed trace"
+      ],
+      "correct": 3,
+      "explanation": "Traces link spans along a request’s path through services.",
+      "anchor": "Traces",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-golden",
+      "topic": "monitoring",
+      "type": "choice",
+      "prompt": "Which set contains the four golden signals?",
+      "options": [
+        "Latency, traffic, errors, saturation",
+        "CPU, disk size, provider name, Region count",
+        "RTO, RPO, TTL, SLA only",
+        "Template, stack, role, policy"
+      ],
+      "correct": 0,
+      "explanation": "These signals describe request timing, demand, failures and resource pressure.",
+      "anchor": "Four golden signals",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-latency",
+      "topic": "monitoring",
+      "type": "choice",
+      "prompt": "Which measurement directly represents latency?",
+      "options": [
+        "The total number of source files",
+        "The time taken to serve a request",
+        "The number of requests arriving per second",
+        "The count of provisioned AZs"
+      ],
+      "correct": 1,
+      "explanation": "Latency is request duration; traffic measures demand.",
+      "anchor": "latency",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-traffic",
+      "topic": "monitoring",
+      "type": "choice",
+      "prompt": "A dashboard reports requests per second. Which golden signal is this?",
+      "options": [
+        "Durability",
+        "RPO",
+        "Traffic",
+        "Saturation"
+      ],
+      "correct": 2,
+      "explanation": "Traffic measures demand on the service, such as request rate.",
+      "anchor": "traffic",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-errors",
+      "topic": "monitoring",
+      "type": "choice",
+      "prompt": "A service returns successful HTTP status codes but incorrect data. Which statement is strongest?",
+      "options": [
+        "It may still have errors from the user’s perspective",
+        "It has no errors because status is always sufficient",
+        "It must be an S3 lifecycle problem",
+        "It is automatically highly available and correct"
+      ],
+      "correct": 0,
+      "explanation": "Errors include failed or incorrect requests, not only one protocol status category.",
+      "anchor": "failed or incorrect",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-saturation",
+      "topic": "monitoring",
+      "type": "choice",
+      "prompt": "A worker pool is at its concurrency limit and pending work grows. Which signal is highlighted?",
+      "options": [
+        "The number of DNS labels",
+        "Object version count alone",
+        "A successful TLS handshake",
+        "Saturation"
+      ],
+      "correct": 3,
+      "explanation": "Saturation indicates how full constrained resources are, including capacity limits and queues.",
+      "anchor": "saturation",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-host-health",
+      "topic": "monitoring",
+      "type": "choice",
+      "prompt": "All VMs have low CPU, but user requests fail at the database. What does this show?",
+      "options": [
+        "Host health alone does not establish application health",
+        "Low CPU guarantees the application is working",
+        "Monitoring only physical hosts is sufficient",
+        "The database must be functioning because the VMs are idle"
+      ],
+      "correct": 0,
+      "explanation": "End-to-end application measurements are needed alongside infrastructure metrics.",
+      "anchor": "A healthy VM",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-ephemeral",
+      "topic": "monitoring",
+      "type": "choice",
+      "prompt": "Why is automatic discovery valuable when monitoring containers?",
+      "options": [
+        "Containers cannot emit logs",
+        "Discovery replaces all instrumentation",
+        "Containers and their locations can change frequently",
+        "Every container has the same permanent IP forever"
+      ],
+      "correct": 2,
+      "explanation": "Ephemeral workloads require monitoring that follows changing instances.",
+      "anchor": "ephemeral containers",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-correlation",
+      "topic": "monitoring",
+      "type": "choice",
+      "prompt": "How can teams investigate one failed request across several services?",
+      "options": [
+        "Delete all timestamps to reduce noise",
+        "Rely only on one server’s total memory",
+        "Disable network monitoring",
+        "Correlate the request and its spans/events across service boundaries"
+      ],
+      "correct": 3,
+      "explanation": "Correlation links distributed activity into an understandable request journey.",
+      "anchor": "Correlate requests",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-prometheus",
+      "topic": "monitoring",
+      "type": "choice",
+      "prompt": "Which tool is primarily associated with scraping and storing time-series metrics?",
+      "options": [
+        "Dockerfile",
+        "Prometheus",
+        "Kibana as the metric scraper",
+        "CloudFormation"
+      ],
+      "correct": 1,
+      "explanation": "Prometheus collects time-series measurements and supports queries/rules.",
+      "anchor": "Prometheus",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-grafana",
+      "topic": "monitoring",
+      "type": "choice",
+      "prompt": "Which description matches Grafana?",
+      "options": [
+        "A message group inside SQS",
+        "Dashboard visualisation using sources such as Prometheus",
+        "A mandatory replacement for every database",
+        "A hypervisor running guest kernels"
+      ],
+      "correct": 1,
+      "explanation": "Grafana visualises data from connected sources.",
+      "anchor": "Grafana",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-otel",
+      "topic": "monitoring",
+      "type": "choice",
+      "prompt": "What is OpenTelemetry used for?",
+      "options": [
+        "Replacing the need for any telemetry backend",
+        "Vendor-neutral instrumentation, collection and export of telemetry",
+        "Deploying all EC2 resources as stacks",
+        "Guaranteeing there are no software bugs"
+      ],
+      "correct": 1,
+      "explanation": "OTel supplies instrumentation/collection/export components; storage and analysis backends can be separate.",
+      "anchor": "OpenTelemetry",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-elk",
+      "topic": "monitoring",
+      "type": "choice",
+      "prompt": "Which ELK mapping is correct?",
+      "options": [
+        "Kibana stores VMCS state",
+        "Elasticsearch indexes/searches; Logstash collects/transforms; Kibana visualises",
+        "Elasticsearch schedules Pods; Logstash hosts VMs; Kibana manages disks",
+        "All three are interchangeable DNS policies"
+      ],
+      "correct": 1,
+      "explanation": "The three components work together in a log-processing and exploration stack.",
+      "anchor": "ELK",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-signals",
+      "topic": "monitoring",
+      "type": "short",
+      "prompt": "Distinguish metrics, logs and traces, giving one example of each.",
+      "model": "Metrics are numerical time-series measurements, such as requests per second. Logs are timestamped events, such as an exception. Traces follow a single request through services, with spans showing work and latency in each component.",
+      "criteria": [
+        "Metrics: numerical measurement over time with example.",
+        "Logs: timestamped detailed events with example.",
+        "Traces: connected request journey/spans with example."
+      ],
+      "anchor": "Signal",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-golden-application",
+      "topic": "monitoring",
+      "type": "short",
+      "prompt": "Explain the four golden signals for an online shop’s checkout service.",
+      "model": "Latency is checkout request duration; traffic is checkout demand/rate; errors include failed payments or incorrect results; saturation is pressure on constrained resources, such as exhausted worker or connection capacity. Together they describe user-facing behaviour and capacity pressure.",
+      "criteria": [
+        "Correctly explains latency and traffic in the scenario.",
+        "Explains errors including failed/incorrect checkout requests.",
+        "Explains saturation of a specific constrained resource."
+      ],
+      "anchor": "Four golden signals",
+      "sourceSection": 12
+    },
+    {
+      "id": "monitoring-distributed-debug",
+      "topic": "monitoring",
+      "type": "short",
+      "prompt": "Why is monitoring a microservices application harder than monitoring a single process, and how can observability help?",
+      "model": "A request crosses networks and multiple services with changing containers, so failures and delays can arise at different boundaries. Metrics identify trends, logs add event detail, and correlated traces locate time/failures across services. Automatic discovery and consistent instrumentation help follow ephemeral components.",
+      "criteria": [
+        "Identifies network/service/ephemeral complexity.",
+        "Explains complementary use of metrics, logs and traces.",
+        "Proposes request correlation and/or automatic discovery/instrumentation."
+      ],
+      "anchor": "Distributed monitoring challenges",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-culture",
+      "topic": "devops",
+      "type": "choice",
+      "prompt": "Which description best matches DevOps?",
+      "options": [
+        "A particular product replaces all team processes",
+        "Operations is prohibited from seeing source code",
+        "Development and operations share ownership, collaborate and automate delivery",
+        "Developers stop being responsible once code compiles"
+      ],
+      "correct": 2,
+      "explanation": "DevOps combines shared responsibility and feedback with automation and tools.",
+      "anchor": "DevOps:",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-tools-only",
+      "topic": "devops",
+      "type": "choice",
+      "prompt": "A company buys a deployment platform but keeps teams isolated and blame-driven. What is missing?",
+      "options": [
+        "A larger collection of tool logos",
+        "A ban on monitoring",
+        "Collaboration and shared ownership",
+        "A requirement that every developer become a hardware vendor"
+      ],
+      "correct": 2,
+      "explanation": "Tools help, but culture and communication are essential parts of DevOps.",
+      "anchor": "Culture and tooling",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-culture-only",
+      "topic": "devops",
+      "type": "choice",
+      "prompt": "Teams communicate well, but every release requires error-prone manual steps. Which improvement complements collaboration?",
+      "options": [
+        "Increase manual repetition to prove commitment",
+        "Remove version control",
+        "Stop releasing changes",
+        "Automate repeatable build, test and deployment work"
+      ],
+      "correct": 3,
+      "explanation": "Automation makes collaboration operationally effective and reduces repetitive errors.",
+      "anchor": "collaboration without automation",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-ci",
+      "topic": "devops",
+      "type": "choice",
+      "prompt": "Which activity most directly illustrates continuous integration?",
+      "options": [
+        "Deploy every failed build immediately",
+        "Manually recreate production without source control",
+        "Frequently merge changes and run automated builds/tests",
+        "Wait several months before integrating each branch"
+      ],
+      "correct": 2,
+      "explanation": "CI shortens integration feedback by combining frequent changes with automated checks.",
+      "anchor": "CI:",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-delivery",
+      "topic": "devops",
+      "type": "choice",
+      "prompt": "Every passing change is deployable, but a person approves production release. What practice fits?",
+      "options": [
+        "No testing",
+        "A database restore",
+        "Continuous delivery",
+        "Continuous deployment by definition"
+      ],
+      "correct": 2,
+      "explanation": "Continuous delivery maintains release readiness while permitting a manual release decision.",
+      "anchor": "Continuous delivery",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-deployment",
+      "topic": "devops",
+      "type": "choice",
+      "prompt": "Passing changes automatically reach production without a separate manual release approval. Which practice is this?",
+      "options": [
+        "A handwritten installation guide only",
+        "Continuous deployment",
+        "Continuous delivery with a required manual gate",
+        "A cold standby"
+      ],
+      "correct": 1,
+      "explanation": "Continuous deployment automatically releases changes that pass the pipeline’s checks.",
+      "anchor": "Continuous deployment",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-small-releases",
+      "topic": "devops",
+      "type": "choice",
+      "prompt": "Why favour small, frequent releases?",
+      "options": [
+        "They narrow the changes to inspect when diagnosing or reverting a problem",
+        "They guarantee no release can fail",
+        "They remove the need for tests",
+        "They always eliminate all infrastructure cost"
+      ],
+      "correct": 0,
+      "explanation": "Smaller changes are easier to understand, diagnose and roll back.",
+      "anchor": "Small releases",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-iac",
+      "topic": "devops",
+      "type": "choice",
+      "prompt": "Keeping infrastructure definitions in version control principally supports what?",
+      "options": [
+        "Removing all need for configuration decisions",
+        "Reviewable, repeatable changes and environment reconstruction",
+        "A guarantee that the infrastructure never fails",
+        "Making every environment’s credentials public"
+      ],
+      "correct": 1,
+      "explanation": "Infrastructure as code makes definitions reusable and changes inspectable.",
+      "anchor": "infrastructure as code",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-feedback",
+      "topic": "devops",
+      "type": "choice",
+      "prompt": "After deployment, the team checks latency and error rates. What role does monitoring play?",
+      "options": [
+        "It is unrelated to development decisions",
+        "It supplies feedback on real service behaviour",
+        "It replaces all pre-release testing",
+        "It proves source code cannot contain bugs"
+      ],
+      "correct": 1,
+      "explanation": "Operational feedback helps teams verify and improve deployed changes.",
+      "anchor": "monitoring support",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-postmortem",
+      "topic": "devops",
+      "type": "choice",
+      "prompt": "Which response best reflects a blameless postmortem?",
+      "options": [
+        "Investigate contributing conditions and improve systems/processes",
+        "Identify one person to blame and stop investigating",
+        "Hide the incident to protect the release schedule",
+        "Assume adding a new tool is always the only fix"
+      ],
+      "correct": 0,
+      "explanation": "Blameless learning focuses on causes and improvements rather than personal blame.",
+      "anchor": "Blameless postmortems",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-chaos",
+      "topic": "devops",
+      "type": "choice",
+      "prompt": "What is the purpose of chaos engineering?",
+      "options": [
+        "Test resilience by introducing controlled failures",
+        "Damage arbitrary production systems without preparation",
+        "Replace all backup policies",
+        "Prevent teams from observing incidents"
+      ],
+      "correct": 0,
+      "explanation": "Controlled failure experiments test assumptions about recovery and resilience.",
+      "anchor": "Chaos engineering",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-devsecops",
+      "topic": "devops",
+      "type": "choice",
+      "prompt": "What does DevSecOps emphasise?",
+      "options": [
+        "Giving every service administrator permissions",
+        "Delegating all application security to cloud hardware",
+        "Integrating security into development and operational work",
+        "Waiting until the final incident to consider security"
+      ],
+      "correct": 2,
+      "explanation": "Security becomes part of the development/operations lifecycle.",
+      "anchor": "DevSecOps",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-sre",
+      "topic": "devops",
+      "type": "choice",
+      "prompt": "What does SRE apply to reliability work?",
+      "options": [
+        "Engineering practices",
+        "Only manual recurring fixes",
+        "Only visual brand design",
+        "Only object storage class changes"
+      ],
+      "correct": 0,
+      "explanation": "Site reliability engineering applies engineering to operating reliable systems.",
+      "anchor": "SRE",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-noops",
+      "topic": "devops",
+      "type": "choice",
+      "prompt": "A team adopts serverless and says “there is now no operational responsibility.” What is the best correction?",
+      "options": [
+        "The statement is correct because servers no longer physically exist",
+        "Only the cloud provider can see application failures",
+        "No logging is possible in serverless",
+        "Security, incidents, costs and overall service behaviour still need ownership"
+      ],
+      "correct": 3,
+      "explanation": "Less server management does not remove all operational concerns.",
+      "anchor": "NoOps/serverless",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-shared-ownership",
+      "topic": "devops",
+      "type": "choice",
+      "prompt": "A release creates latency problems. Which team response best fits DevOps?",
+      "options": [
+        "Developers refuse involvement because the code is deployed",
+        "Operations hides telemetry from developers",
+        "Every team waits for another team to accept blame",
+        "Developers and operations jointly diagnose and improve the service"
+      ],
+      "correct": 3,
+      "explanation": "Shared ownership extends through delivery and operation of the application.",
+      "anchor": "share responsibility",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-delivery-comparison",
+      "topic": "devops",
+      "type": "short",
+      "prompt": "Distinguish continuous integration, continuous delivery and continuous deployment.",
+      "model": "CI integrates changes frequently with automated build and test feedback. Continuous delivery keeps successful changes ready for release, with a possible manual approval. Continuous deployment automatically releases passing changes to production.",
+      "criteria": [
+        "CI: frequent integration and automated build/tests.",
+        "Delivery: deployable changes with a possible release approval.",
+        "Deployment: automatic production release after passing checks."
+      ],
+      "anchor": "CI:",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-devops-practices",
+      "topic": "devops",
+      "type": "short",
+      "prompt": "Explain why both culture and automation matter in DevOps, giving a concrete practice for each.",
+      "model": "Shared responsibility and communication help development and operations solve delivery and reliability problems together, for example through joint incident reviews. Automated builds/tests/deployments reduce repetitive mistakes and shorten feedback. Buying tools without collaboration, or collaborating without reliable automation, leaves important gaps.",
+      "criteria": [
+        "Explains collaboration/shared ownership, with a concrete example.",
+        "Explains a useful automation practice and its benefit.",
+        "Connects the two to delivery/feedback or reliability rather than treating tools alone as DevOps."
+      ],
+      "anchor": "Culture and tooling",
+      "sourceSection": 12
+    },
+    {
+      "id": "devops-learn-incident",
+      "topic": "devops",
+      "type": "short",
+      "prompt": "After a failed release, how can a team learn and reduce future risk using DevOps practices?",
+      "model": "Run a blameless postmortem to identify contributing technical and process conditions. Add relevant automated checks or safer/repeatable deployment steps, and release smaller changes where useful. Monitor production effects and test recovery assumptions with controlled resilience exercises.",
+      "criteria": [
+        "Blameless investigation focused on contributing conditions and improvements.",
+        "Relevant automation/tests/small changes to reduce recurrence or simplify rollback.",
+        "Monitoring feedback or controlled recovery/resilience testing."
+      ],
+      "anchor": "Blameless postmortems",
+      "sourceSection": 12
+    }
+  ],
+  "sourceSha256": "6f119bddc1cadf8a7841233e629a93bcdd88ef4aa5ac007c948e4a08b5192400",
+  "sourceCommit": "a6c322786413bff2ed85c106602bb9c9131c98b9",
+  "assessment": {
+    "mcqCount": 16,
+    "mcqMarks": 4,
+    "shortCount": 3,
+    "shortMarks": 12,
+    "defaultMinutes": 30
+  },
+  "provenance": "Based on the 15 lecture PDFs, the four IBM video transcripts, the O’Reilly article and the accompanying study notes. Authored practice questions; only the labelled sample questions come from the lecturer. Short-answer rubrics and the 30-minute practice timer are not an official marking scheme or confirmed exam duration."
+}

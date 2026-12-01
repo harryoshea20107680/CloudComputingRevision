@@ -1,0 +1,16 @@
+import {readFile,writeFile} from 'node:fs/promises';
+const root=new URL('../',import.meta.url);
+const read=p=>readFile(new URL(p,root),'utf8');
+let html=await read('public/index.html');
+const css=await read('public/style.css');
+const engine=(await read('public/engine.js')).replace(/^export /gm,'');
+const json=(await read('public/content.json')).trim().replace(/</g,'\\u003c');
+let app=(await read('public/app.js')).replace(/^import .*?;\n/,'');
+const load="const response=await fetch('content.json');if(!response.ok)throw new Error('Question bank unavailable.');bank=await response.json();";
+if(!app.includes(load))throw new Error('App loading code changed; update offline bundling.');
+app=app.replace(load,`bank=${json};`).replaceAll('href="study-notes.','href="public/study-notes.');
+html=html.replace('<link rel="icon" href="icon.svg" type="image/svg+xml">','').replace('<link rel="stylesheet" href="style.css">',`<style>${css}</style>`).replace('<script type="module" src="app.js"></script>','');
+const js=`(()=>{\n${engine}\n${app}\n})();`.replace(/<\/script/gi,'<\\/script');
+html=html.replace('</body>',`<script>${js}</script>\n</body>`);
+await writeFile(new URL('offline.html',root),html);
+console.log('Built offline.html — double-click to practise without a server.');
